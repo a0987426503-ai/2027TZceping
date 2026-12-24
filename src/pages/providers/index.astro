@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { brands, plans, getLowestPlanSummary, getPlansByBrand } from '../../data';
+import { SITE } from '../../data/navigation';
+import { safeExternalRel } from '../../lib/format';
+import { buildBreadcrumbSchema, buildItemListSchema } from '../../lib/seo';
+
+const dualProtoBrands = brands.filter((b) => b.protocol.includes('+'));
+const withOnetimeBrands = brands.filter((b) => getPlansByBrand(b.slug).some((p) => p.billingCycle === 'onetime'));
+const withCouponBrands = brands.filter((b) => Boolean(b.couponCode));
+const withMonthlyBrands = brands.filter((b) => getPlansByBrand(b.slug).some((p) => p.billingCycle === 'monthly'));
+const pureMonthlyBrands = brands.filter((b) => getPlansByBrand(b.slug).every((p) => p.billingCycle === 'monthly'));
+const pureAnnualBrands = brands.filter((b) => getPlansByBrand(b.slug).every((p) => p.billingCycle === 'annual' || p.billingCycle === 'custom_annual'));
+const sharedAnnualBrands = brands.filter((b) => getPlansByBrand(b.slug).some((p) => p.quotaPeriod === 'annual_total'));
+
+const fullCycleBrands = brands.filter((b) => {
+  const bp = getPlansByBrand(b.slug);
+  return (
+    bp.some((p) => p.billingCycle === 'monthly') &&
+    bp.some((p) => p.billingCycle === 'annual') &&
+    bp.some((p) => p.billingCycle === 'onetime')
+  );
+});
+const simpleTwoTierBrands = brands.filter((b) => getPlansByBrand(b.slug).length === 2);
+
+const structureGroups = [
+  {
+    name: '全周期齐备型',
+    list: fullCycleBrands,
+    strength: '同时备好月租、按月刷新年包与买断应急包，从初试到长期留用乃至降级备份都能在同一账户里完成衔接。',
+    tradeoff: '档位数量相对较多，初看容易挑花眼；且买断包的每 GB 单价普遍显著高于主力月租。',
+    fit: '希望一次选定长期服务商、未来可能随时调整用流节奏的读者。',
+  },
+  {
+    name: '极简双档型',
+    list: simpleTwoTierBrands,
+    strength: '仅保留两档核心规格，去掉冗余命名与繁杂阶梯，五分钟内就能完成月年二选一的决策闭环。',
+    tradeoff: '缺少大流量重度月租与不限时储备包，一旦月耗跨过入门中档就必须另找替代。',
+    fit: '不想耗费精力反复对比、日常流量稳定在轻中度区间的务实用户。',
+  },
+  {
+    name: '仅月租灵活型',
+    list: pureMonthlyBrands,
+    strength: '完全不设年度绑约门槛，哪怕是入门档也能按月启停，随时可以根据下月出行或停用计划止损。',
+    tradeoff: '缺乏折算单价更低的年度包，若全年十二个月连续稳定使用，累计总支出通常高于年包均值。',
+    fit: '高度看重资金灵活性、暂不打算预付一整年费用的阶段性需求者。',
+  },
+  {
+    name: '双协议兼容型',
+    list: dualProtoBrands,
+    strength: '在同一订阅下同时保留两种主流传输规范，遇到老旧终端或特殊客户端内核时可随时切换回退。',
+    tradeoff: '可选品牌席位相对集中，部分双协议方案的入门价或高阶上限与单协议品牌存在差异。',
+    fit: '跨系统混用多台设备、或需要给备用老机器预留兼容通道的用户。',
+  },
+  {
+    name: '仅年付长周期型',
+    list: pureAnnualBrands,
+    strength: '账目结构极度克制，全年仅需续费一次，省去每月提醒缴费与担心忘记断连的琐事。',
+    tradeoff: '缺少低成本月租试水窗口，且若标称存在浮动区间须按保守下限核算真实成本。',
+    fit: '已明确低频常驻需求、且愿意接受一次性年费锁定的老手玩家。',
+  },
+  {
+    name: '含整年共享池型',
+    list: sharedAnnualBrands,
+    strength: '年度额度按一整年统一调配，淡季几乎不产生清零损耗，高峰周可一次性集中调用更大流量。',
+    tradeoff: '绝不能误当成每月刷新额度；一旦前几个月用光总池，剩余月份将面临无额可用。',
+    fit: '用网呈现明显脉冲波动、差旅集中或偶发大文件同步的进阶人群。',
+  },
+];
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '品牌名录', href: '/providers/' },
+  ]),
+  buildItemListSchema(
+    '20家现役机场品牌名录',
+    brands.map((b) => ({ name: b.name, url: `${SITE.url}/providers/${b.slug}/`, position: b.rank }))
+  ),
+];
+---
+<BaseLayout
+  title="品牌名录 — 20家服务商结构对照简评与独立档案索引 | 2027梯子测评"
+  description="按六类产品结构拆解20家现役服务商的取舍边界，附跨平台兼容性自检清单、独立档案入口与套餐总表链接。"
+  canonicalPath="/providers/"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>品牌名录</span>
+      </nav>
+      <h1>20 家服务商品牌名录</h1>
+      <p class="tz-lead">
+        每家入库品牌均配有一份独立方志档案，完整记录线路口径、协议组合、各档明细以及围绕其定价特点单独撰写的十条专属问答。下方先给出结构分组对照简评，再展开二十张直达名片。
+      </p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <div class="tz-kv-grid tz-two-col tz-mb-sm">
+        <article class="tz-panel">
+          <h2>名录分布速览</h2>
+          <div class="tz-prose">
+            <p>
+              当前收录的 {brands.length} 家现役服务商呈现出鲜明的梯度分工：支持按月灵活订购的有 {withMonthlyBrands.length} 家，其中彻底不设年约捆绑的是 <strong>{pureMonthlyBrands.map((b) => b.name).join('、') || '暂无'}</strong>；仅保留全年长约入口的是 <strong>{pureAnnualBrands.map((b) => b.name).join('、') || '暂无'}</strong>。
+            </p>
+            <p>
+              备有买断储备包的共 {withOnetimeBrands.length} 家（{withOnetimeBrands.map((b) => b.name).join('、')}），方便用户为关键工作留一张零月租底牌；公开标注双协议并存的有 {dualProtoBrands.length} 家（{dualProtoBrands.map((b) => b.name).join('、')}）；登记公开优惠代码备忘的则达 {withCouponBrands.length} 家，实际结算时仍需亲手确认扣减结果。
+            </p>
+          </div>
+        </article>
+        <article class="tz-panel">
+          <h2>三步收敛您的候选名单</h2>
+          <div class="tz-prose">
+            <p>
+              与其把二十个外链一口气全打开，不如先套用三条硬筛条件缩圈：① <strong>看付款退路</strong>——初试阶段优先圈定含低门槛月租的品牌，守住现金试错边界；② <strong>看协议合拍</strong>——手头若混用老版客户端，先标记双协议阵容避免导入报错；③ <strong>看升档跨度</strong>——预计未来半年需求会扩张的话，尽量挑月租梯度平滑的服务商，免去反复迁移配置的折腾。
+            </p>
+            <p>
+              剩下两三家候补时，移步 <a class="tz-link-inline" href="/tools/compare/">横向比对工具</a> 同屏摆开参数差异，再点进档案页细读“留意边界”章节。需要重申：本名录席位编号属于编辑持久化顺序，绝不等价于客观测速冠军排名。
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <section class="tz-mt-md tz-mb-sm" aria-label="二十家产品结构对照简评">
+        <h2>二十家产品结构对照简评</h2>
+        <p class="tz-muted-copy tz-mb-sm">
+          同一种计费框架并不适合所有人。下表将名录归纳为六类典型形态（部分品牌同时具备多项特征），直接列出各自长处、代价与更贴切的读者画像。
+        </p>
+        <div class="tz-table-scroll">
+          <table class="tz-ledger-table">
+            <thead>
+              <tr>
+                <th>结构类型</th>
+                <th>归属品牌（按库内实时判定）</th>
+                <th>核心优势取向</th>
+                <th>现实限制与代价</th>
+                <th>适配读者画像</th>
+              </tr>
+            </thead>
+            <tbody>
+              {structureGroups.map((g) => (
+                <tr>
+                  <td><strong>{g.name}</strong><br /><span class="tz-muted-copy tz-tabular">{g.list.length} 家</span></td>
+                  <td class="tz-cell-wrap">{g.list.map((b) => b.name).join('、') || '暂无'}</td>
+                  <td class="tz-cell-wrap">{g.strength}</td>
+                  <td class="tz-cell-wrap">{g.tradeoff}</td>
+                  <td class="tz-cell-wrap">{g.fit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="tz-provider-directory tz-mt-md">
+        {brands.map((b) => {
+          const lowest = getLowestPlanSummary(b.slug, plans);
+          return (
+            <article class="tz-panel tz-provider-card">
+              <div class="tz-card-top">
+                <span class="tz-rank-badge">{String(b.rank).padStart(2, '0')}</span>
+                <div class="tz-card-title">
+                  <h2><a href={`/providers/${b.slug}/`}>{b.name}</a></h2>
+                  <p class="tz-muted-copy">{b.lineType} · {b.protocol}</p>
+                </div>
+              </div>
+              <p class="tz-card-summary">{b.summary}</p>
+              <dl class="tz-meta-pair">
+                <div>
+                  <dt>参考门槛</dt>
+                  <dd>
+                    <span class="tz-price-main">{lowest.primary}</span>
+                    {lowest.secondary && <span class="tz-price-sub">{lowest.secondary}</span>}
+                  </dd>
+                </div>
+                <div>
+                  <dt>档位数 / 备忘码</dt>
+                  <dd>
+                    <span>{getPlansByBrand(b.slug).length} 档</span>
+                    {b.couponCode ? <span class="tz-tag tz-tag-cobalt">{b.couponCode}</span> : <span class="tz-muted-copy">无公开码</span>}
+                  </dd>
+                </div>
+              </dl>
+              <div class="tz-actions tz-actions-tight">
+                <a class="tz-btn tz-btn-primary" href={`/providers/${b.slug}/`}>查阅档案</a>
+                <a class="tz-btn tz-btn-ghost" href={b.affiliateUrl} target="_blank" rel={safeExternalRel}>访问站点</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <section class="tz-mt-md" aria-label="跨平台兼容性自检与档案阅读指南">
+        <div class="tz-kv-grid tz-two-col">
+          <article class="tz-panel">
+            <h2>跨平台使用前的三项兼容性自检</h2>
+            <div class="tz-prose">
+              <ol>
+                <li><strong>核对常用软件与传输协议是否匹配：</strong>较新的主流跨平台核心通常能顺畅解析现代轻量化加密规范，但若您电脑或路由器上仍留着多年未更新的旧版工具，下单前务必确认它是否支持目标协议，否则可能面临订阅导入后无法识别节点的窘境。</li>
+                <li><strong>检查订阅格式与系统权限：</strong>不同终端对订阅链接的拉取方式略有差异，有的依赖标准 YAML 配置，有的依赖 Base64 文本串。在首次配置前，先留意设备是否允许该应用建立本地代理或网络隧道权限，避免导入正确却被系统策略拦截。</li>
+                <li><strong>盘点同时在线终端数量：</strong>部分用户习惯在手机、平板、办公电脑与家用软路由上挂同一条链接。由于本站仅收录公开价目与协议特征，不虚构任何未明说的并发上限，若家里有多台设备全天候联网，请在正式付费前到服务商帮助中心核对并发规则与公平使用约定。</li>
+              </ol>
+            </div>
+          </article>
+          <article class="tz-panel">
+            <h2>阅读独立档案时的核对顺序</h2>
+            <div class="tz-prose">
+              <p>
+                进入任意一家品牌档案页后，推荐按“核心台账 → 优势与留意边界 → 完整档位表 → 专属十问”的顺序浏览。先确认协议和计费弹性是否契合自身设备，再仔细审阅限制条件里有没有您无法接受的短板，随后核对每一档的流量刷新属性与每 GB 折算参考，最后通读十条定制解答查漏补缺。
+              </p>
+              <p>
+                所有文字与参数均严格锚定公开归档资料，不编造节点总数、延迟毫秒数或主观综合评分。凡涉及真实资金支付与长期订购，请务必先用低额月租在常用网络环境下亲测满意度，再考虑进阶或年度方案；如需按纯价格与流量筛选，可直达 <a class="tz-link-inline" href="/pricing/">资费索引</a>。
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

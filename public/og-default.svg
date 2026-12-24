@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="2027梯子测评 — 独立机场与资费台账">
+  <title>2027梯子测评 — 独立机场与资费台账</title>
+  <!-- Archival paper base -->
+  <rect width="1200" height="630" fill="#F3F2F7" />
+  <!-- Inset monograph sheet -->
+  <rect x="44" y="44" width="1112" height="542" fill="#FCFCFE" stroke="#1B1726" stroke-width="2" />
+  <!-- Subtle right-hand ledger grid -->
+  <g stroke="#E9E6F2" stroke-width="1">
+    <line x1="760" y1="44" x2="760" y2="586" />
+    <line x1="860" y1="44" x2="860" y2="586" />
+    <line x1="960" y1="44" x2="960" y2="586" />
+    <line x1="1060" y1="44" x2="1060" y2="586" />
+    <line x1="760" y1="152" x2="1156" y2="152" />
+    <line x1="760" y1="260" x2="1156" y2="260" />
+    <line x1="760" y1="368" x2="1156" y2="368" />
+    <line x1="760" y1="476" x2="1156" y2="476" />
+  </g>
+  <!-- Top running head rule -->
+  <line x1="44" y1="112" x2="1156" y2="112" stroke="#D5D1E0" stroke-width="1.5" />
+  <!-- Corner drafting ticks -->
+  <path d="M44 72V44H72 M1128 44H1156V72 M44 558V586H72 M1128 586H1156V558" fill="none" stroke="#8B2660" stroke-width="3" />
+  <!-- Top metadata strip -->
+  <text x="88" y="86" fill="#5A5468" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="3">2027TIZICEPING.HOMES</text>
+  <rect x="920" y="72" width="12" height="12" fill="#8B2660" />
+  <text x="944" y="85" fill="#1B1726" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" letter-spacing="2">INDEX · LEDGER</text>
+  <!-- Left cobalt monograph bar -->
+  <rect x="88" y="182" width="6" height="248" fill="#34329E" />
+  <!-- Editorial index numeral -->
+  <text x="122" y="212" fill="#8B2660" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="700" letter-spacing="4">00 / ARCHIVAL MONOGRAPH</text>
+  <!-- Main title -->
+  <text x="120" y="314" fill="#1B1726" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, system-ui, sans-serif" font-size="82" font-weight="700" letter-spacing="-1">2027梯子测评</text>
+  <!-- Subtitle -->
+  <text x="122" y="382" fill="#34329E" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, system-ui, sans-serif" font-size="36" font-weight="600" letter-spacing="2">独立机场与资费台账</text>
+  <!-- Right geometric drafting caliper emblem -->
+  <g transform="translate(830, 198)">
+    <rect x="0" y="0" width="256" height="256" fill="#F3F2F7" stroke="#9F97B3" stroke-width="1.5" />
+    <rect x="34" y="32" width="22" height="192" fill="#34329E" />
+    <path d="M56 54H72 M56 80H66 M56 106H72 M56 132H66 M56 158H72 M56 184H66 M56 210H72" stroke="#5A5468" stroke-width="2.5" />
+    <rect x="56" y="32" width="166" height="28" fill="#1B1726" />
+    <rect x="88" y="92" width="134" height="24" fill="#34329E" />
+    <rect x="88" y="138" width="90" height="24" fill="#8B2660" />
+    <rect x="192" y="138" width="30" height="24" fill="#FCFCFE" stroke="#8B2660" stroke-width="3" />
+    <rect x="56" y="196" width="130" height="28" fill="#1B1726" />
+  </g>
+  <!-- Bottom specification strip -->
+  <line x1="44" y1="510" x2="1156" y2="510" stroke="#D5D1E0" stroke-width="1.5" />
+  <text x="88" y="555" fill="#5A5468" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, system-ui, sans-serif" font-size="22" letter-spacing="1">客观记录套餐资费 · 协议规格 · 节点覆盖 · 选购口径</text>
+  <rect x="1080" y="540" width="32" height="14" fill="#34329E" />
+</svg>

@@ -1,0 +1,625 @@
+{
+  "site": "2027tiziceping.homes",
+  "totalClusters": 68,
+  "tiers": {
+    "1": "核心导航与工具词",
+    "2": "20家收录品牌词",
+    "3": "客户端与系统实操词",
+    "4": "价格带与线路协议词",
+    "5": "风险排查与VPN对比词"
+  },
+  "clusters": [
+    {
+      "id": "KW-001",
+      "tier": 1,
+      "primaryKeyword": "机场推荐",
+      "variant": "2027梯子测评",
+      "targetUrl": "/",
+      "intent": "商业导航",
+      "note": "核心首页总览与评测口径入口"
+    },
+    {
+      "id": "KW-002",
+      "tier": 1,
+      "primaryKeyword": "梯子推荐",
+      "variant": "2027机场排名",
+      "targetUrl": "/rankings/",
+      "intent": "商业对比",
+      "note": "20家等高统一评测榜单"
+    },
+    {
+      "id": "KW-003",
+      "tier": 1,
+      "primaryKeyword": "机场价格对比",
+      "variant": "机场套餐资费表",
+      "targetUrl": "/pricing/",
+      "intent": "商业对比",
+      "note": "78档全量资费矩阵与筛排序"
+    },
+    {
+      "id": "KW-004",
+      "tier": 1,
+      "primaryKeyword": "机场品牌大全",
+      "variant": "服务商档案名录",
+      "targetUrl": "/providers/",
+      "intent": "导航索引",
+      "note": "20家独立档案入口目录"
+    },
+    {
+      "id": "KW-005",
+      "tier": 1,
+      "primaryKeyword": "机场对比工具",
+      "variant": "参数横向对比",
+      "targetUrl": "/tools/compare/",
+      "intent": "工具交互",
+      "note": "2–3家服务商实时横向对比"
+    },
+    {
+      "id": "KW-006",
+      "tier": 1,
+      "primaryKeyword": "机场流量计算器",
+      "variant": "流量成本测算",
+      "targetUrl": "/tools/cost-calculator/",
+      "intent": "工具交互",
+      "note": "按月流量与预算反推匹配档位"
+    },
+    {
+      "id": "KW-007",
+      "tier": 1,
+      "primaryKeyword": "机场常见问题",
+      "variant": "梯子问答中心",
+      "targetUrl": "/faq/",
+      "intent": "信息问答",
+      "note": "全站与品牌FAQ结构化检索"
+    },
+    {
+      "id": "KW-008",
+      "tier": 1,
+      "primaryKeyword": "机场评测方法论",
+      "variant": "榜单评测规则",
+      "targetUrl": "/methodology/",
+      "intent": "信任说明",
+      "note": "评分标准与原价口径说明"
+    },
+    {
+      "id": "KW-009",
+      "tier": 2,
+      "primaryKeyword": "环球梯",
+      "variant": "huanqiuti",
+      "targetUrl": "/providers/huanqiuti/",
+      "intent": "品牌导航",
+      "note": "环球梯10档与HQ66参考口径"
+    },
+    {
+      "id": "KW-010",
+      "tier": 2,
+      "primaryKeyword": "大佬云",
+      "variant": "dalaoyun",
+      "targetUrl": "/providers/dalaoyun/",
+      "intent": "品牌导航",
+      "note": "大佬云7档与双专线档案"
+    },
+    {
+      "id": "KW-011",
+      "tier": 2,
+      "primaryKeyword": "云界线",
+      "variant": "yunjixiexian",
+      "targetUrl": "/providers/yunjixiexian/",
+      "intent": "品牌导航",
+      "note": "云界线极简双档档案"
+    },
+    {
+      "id": "KW-012",
+      "tier": 2,
+      "primaryKeyword": "闪电鼠",
+      "variant": "shandianshu",
+      "targetUrl": "/providers/shandianshu/",
+      "intent": "品牌导航",
+      "note": "闪电鼠4档月年付档案"
+    },
+    {
+      "id": "KW-013",
+      "tier": 2,
+      "primaryKeyword": "榴莲云",
+      "variant": "liulianyun",
+      "targetUrl": "/providers/liulianyun/",
+      "intent": "品牌导航",
+      "note": "榴莲云750GB大流量档案"
+    },
+    {
+      "id": "KW-014",
+      "tier": 2,
+      "primaryKeyword": "神行加速",
+      "variant": "shenxingjiasu",
+      "targetUrl": "/providers/shenxingjiasu/",
+      "intent": "品牌导航",
+      "note": "神行加速4档均衡档案"
+    },
+    {
+      "id": "KW-015",
+      "tier": 2,
+      "primaryKeyword": "闪跃",
+      "variant": "shanyue",
+      "targetUrl": "/providers/shanyue/",
+      "intent": "品牌导航",
+      "note": "闪跃Mini与1TB全年总量档案"
+    },
+    {
+      "id": "KW-016",
+      "tier": 2,
+      "primaryKeyword": "极连云",
+      "variant": "jilianyun",
+      "targetUrl": "/providers/jilianyun/",
+      "intent": "品牌导航",
+      "note": "极连云纯月付双协议档案"
+    },
+    {
+      "id": "KW-017",
+      "tier": 2,
+      "primaryKeyword": "光速云",
+      "variant": "guangsuyun",
+      "targetUrl": "/providers/guangsuyun/",
+      "intent": "品牌导航",
+      "note": "光速云公开官网与3档档案"
+    },
+    {
+      "id": "KW-018",
+      "tier": 2,
+      "primaryKeyword": "飞V",
+      "variant": "feiv",
+      "targetUrl": "/providers/feiv/",
+      "intent": "品牌导航",
+      "note": "飞V 800GB与不限时包档案"
+    },
+    {
+      "id": "KW-019",
+      "tier": 2,
+      "primaryKeyword": "灵动云",
+      "variant": "lingdongyun",
+      "targetUrl": "/providers/lingdongyun/",
+      "intent": "品牌导航",
+      "note": "灵动云双协议三周期档案"
+    },
+    {
+      "id": "KW-020",
+      "tier": 2,
+      "primaryKeyword": "快狸",
+      "variant": "kuaili",
+      "targetUrl": "/providers/kuaili/",
+      "intent": "品牌导航",
+      "note": "快狸单一120元年付档案"
+    },
+    {
+      "id": "KW-021",
+      "tier": 2,
+      "primaryKeyword": "浪网",
+      "variant": "langwang",
+      "targetUrl": "/providers/langwang/",
+      "intent": "品牌导航",
+      "note": "浪网BGP专线80GB年付档案"
+    },
+    {
+      "id": "KW-022",
+      "tier": 2,
+      "primaryKeyword": "隐形人",
+      "variant": "yinxingren",
+      "targetUrl": "/providers/yinxingren/",
+      "intent": "品牌导航",
+      "note": "隐形人4档规整资费档案"
+    },
+    {
+      "id": "KW-023",
+      "tier": 2,
+      "primaryKeyword": "可信云",
+      "variant": "kexinyun",
+      "targetUrl": "/providers/kexinyun/",
+      "intent": "品牌导航",
+      "note": "可信云极简双档档案"
+    },
+    {
+      "id": "KW-024",
+      "tier": 2,
+      "primaryKeyword": "速界",
+      "variant": "sujie",
+      "targetUrl": "/providers/sujie/",
+      "intent": "品牌导航",
+      "note": "速界90元70GB年付档案"
+    },
+    {
+      "id": "KW-025",
+      "tier": 2,
+      "primaryKeyword": "梯子云",
+      "variant": "tiziyun",
+      "targetUrl": "/providers/tiziyun/",
+      "intent": "品牌导航",
+      "note": "梯子云89元保活年付档案"
+    },
+    {
+      "id": "KW-026",
+      "tier": 2,
+      "primaryKeyword": "光年梯",
+      "variant": "guangnianti",
+      "targetUrl": "/providers/guangnianti/",
+      "intent": "品牌导航",
+      "note": "光年梯纯IEPL 3档档案"
+    },
+    {
+      "id": "KW-027",
+      "tier": 2,
+      "primaryKeyword": "边缘节点",
+      "variant": "bianyuanjiedian",
+      "targetUrl": "/providers/bianyuanjiedian/",
+      "intent": "品牌导航",
+      "note": "边缘节点2档轻量档案"
+    },
+    {
+      "id": "KW-028",
+      "tier": 2,
+      "primaryKeyword": "暮光加速",
+      "variant": "muguangjiasu",
+      "targetUrl": "/providers/muguangjiasu/",
+      "intent": "品牌导航",
+      "note": "暮光加速4档与70GB年付档案"
+    },
+    {
+      "id": "KW-029",
+      "tier": 3,
+      "primaryKeyword": "Clash Verge Rev配置教程",
+      "variant": "Clash Verge教程",
+      "targetUrl": "/articles/clash-verge-rev-2027-setup-guide/",
+      "intent": "实操教程",
+      "note": "桌面端主力教程"
+    },
+    {
+      "id": "KW-030",
+      "tier": 3,
+      "primaryKeyword": "Shadowrocket导入VLESS",
+      "variant": "小火箭VLESS教程",
+      "targetUrl": "/articles/shadowrocket-vless-trojan-setup-2027/",
+      "intent": "实操教程",
+      "note": "iOS主力教程"
+    },
+    {
+      "id": "KW-031",
+      "tier": 3,
+      "primaryKeyword": "Mihomo内核迁移",
+      "variant": "Clash Meta换Mihomo",
+      "targetUrl": "/articles/mihomo-kernel-migration-guide-2027/",
+      "intent": "实操教程",
+      "note": "内核演进指南"
+    },
+    {
+      "id": "KW-032",
+      "tier": 3,
+      "primaryKeyword": "v2rayN配置VLESS教程",
+      "variant": "v2rayN分流教程",
+      "targetUrl": "/articles/v2rayn-vless-trojan-routing-guide/",
+      "intent": "实操教程",
+      "note": "Windows轻量客户端"
+    },
+    {
+      "id": "KW-033",
+      "tier": 3,
+      "primaryKeyword": "sing-box配置入门",
+      "variant": "sing-box JSON教程",
+      "targetUrl": "/articles/sing-box-client-basics-json-guide/",
+      "intent": "实操教程",
+      "note": "通用内核配置"
+    },
+    {
+      "id": "KW-034",
+      "tier": 3,
+      "primaryKeyword": "Hiddify跨平台教程",
+      "variant": "Hiddify导入订阅",
+      "targetUrl": "/articles/hiddify-cross-platform-setup-2027/",
+      "intent": "实操教程",
+      "note": "跨端统一方案"
+    },
+    {
+      "id": "KW-035",
+      "tier": 3,
+      "primaryKeyword": "Clash Meta安卓教程",
+      "variant": "分应用代理设置",
+      "targetUrl": "/articles/android-clash-meta-per-app-proxy/",
+      "intent": "实操教程",
+      "note": "Android端优化"
+    },
+    {
+      "id": "KW-036",
+      "tier": 3,
+      "primaryKeyword": "v2rayNG订阅导入",
+      "variant": "安卓v2rayNG教程",
+      "targetUrl": "/articles/android-v2rayng-lan-bypass-setup/",
+      "intent": "实操教程",
+      "note": "Android经典客户端"
+    },
+    {
+      "id": "KW-037",
+      "tier": 3,
+      "primaryKeyword": "OpenClash和PassWall区别",
+      "variant": "软路由代理插件",
+      "targetUrl": "/articles/openwrt-openclash-vs-passwall/",
+      "intent": "横向比较",
+      "note": "OpenWrt方案选型"
+    },
+    {
+      "id": "KW-038",
+      "tier": 3,
+      "primaryKeyword": "TUN模式报错修复",
+      "variant": "Clash Verge TUN权限",
+      "targetUrl": "/articles/windows-clash-verge-tun-mode-fix/",
+      "intent": "故障排查",
+      "note": "Windows TUN排查"
+    },
+    {
+      "id": "KW-039",
+      "tier": 4,
+      "primaryKeyword": "20元以内月付机场",
+      "variant": "低价月付梯子",
+      "targetUrl": "/articles/under-20-cny-monthly-airports-2027/",
+      "intent": "资费分析",
+      "note": "入门月付价格带"
+    },
+    {
+      "id": "KW-040",
+      "tier": 4,
+      "primaryKeyword": "百元内年付机场",
+      "variant": "便宜年付机场",
+      "targetUrl": "/articles/under-100-cny-annual-airports-2027/",
+      "intent": "资费分析",
+      "note": "百元内年付价格带"
+    },
+    {
+      "id": "KW-041",
+      "tier": 4,
+      "primaryKeyword": "不限时流量包机场",
+      "variant": "按量买断梯子",
+      "targetUrl": "/articles/onetime-traffic-pack-worth-it-2027/",
+      "intent": "资费分析",
+      "note": "按量应急包分析"
+    },
+    {
+      "id": "KW-042",
+      "tier": 4,
+      "primaryKeyword": "大流量月付机场",
+      "variant": "300GB到800GB机场",
+      "targetUrl": "/articles/high-traffic-monthly-plans-300gb-800gb/",
+      "intent": "横向比较",
+      "note": "重度月付价格带"
+    },
+    {
+      "id": "KW-043",
+      "tier": 4,
+      "primaryKeyword": "纯月付不绑约机场",
+      "variant": "按月付梯子",
+      "targetUrl": "/articles/no-annual-lockin-monthly-airports-2027/",
+      "intent": "横向比较",
+      "note": "低锁定期选型"
+    },
+    {
+      "id": "KW-044",
+      "tier": 4,
+      "primaryKeyword": "按月重置与全年总量区别",
+      "variant": "全年共用流量",
+      "targetUrl": "/articles/monthly-reset-vs-annual-total-quota-guide/",
+      "intent": "资费分析",
+      "note": "年付口径核心科普"
+    },
+    {
+      "id": "KW-045",
+      "tier": 4,
+      "primaryKeyword": "150GB月付机场对比",
+      "variant": "150GB价格带",
+      "targetUrl": "/articles/150gb-monthly-price-band-compare/",
+      "intent": "横向比较",
+      "note": "主流中量月付"
+    },
+    {
+      "id": "KW-046",
+      "tier": 4,
+      "primaryKeyword": "100GB月付机场对比",
+      "variant": "100GB价格带",
+      "targetUrl": "/articles/100gb-monthly-tier-comparison-2027/",
+      "intent": "横向比较",
+      "note": "基础月付档位"
+    },
+    {
+      "id": "KW-047",
+      "tier": 4,
+      "primaryKeyword": "89到99元年付机场",
+      "variant": "96元年付对比",
+      "targetUrl": "/articles/89-99-cny-annual-band-audit-2027/",
+      "intent": "资费分析",
+      "note": "主流年付档核查"
+    },
+    {
+      "id": "KW-048",
+      "tier": 4,
+      "primaryKeyword": "IEPL和IPLC区别",
+      "variant": "专线架构对比",
+      "targetUrl": "/articles/iepl-vs-iplc-line-architecture-explained/",
+      "intent": "基础概念",
+      "note": "核心线路科普"
+    },
+    {
+      "id": "KW-049",
+      "tier": 4,
+      "primaryKeyword": "VLESS协议优势",
+      "variant": "为什么选VLESS",
+      "targetUrl": "/articles/why-vless-leads-airports-2027/",
+      "intent": "基础概念",
+      "note": "主流协议解析"
+    },
+    {
+      "id": "KW-050",
+      "tier": 4,
+      "primaryKeyword": "Trojan协议还有用吗",
+      "variant": "Trojan兼容性",
+      "targetUrl": "/articles/trojan-protocol-relevance-2027/",
+      "intent": "基础概念",
+      "note": "经典协议评估"
+    },
+    {
+      "id": "KW-051",
+      "tier": 4,
+      "primaryKeyword": "Hysteria2协议原理",
+      "variant": "QUIC代理协议",
+      "targetUrl": "/articles/hysteria2-quic-protocol-explained/",
+      "intent": "基础概念",
+      "note": "弱网新协议科普"
+    },
+    {
+      "id": "KW-052",
+      "tier": 4,
+      "primaryKeyword": "VLESS和Trojan双协议",
+      "variant": "双协议机场优势",
+      "targetUrl": "/articles/dual-protocol-vless-trojan-advantage/",
+      "intent": "基础概念",
+      "note": "容错价值分析"
+    },
+    {
+      "id": "KW-053",
+      "tier": 4,
+      "primaryKeyword": "直连中转专线区别",
+      "variant": "BGP中转对比IEPL",
+      "targetUrl": "/articles/bgp-direct-iepl-topology-comparison/",
+      "intent": "基础概念",
+      "note": "拓扑结构对比"
+    },
+    {
+      "id": "KW-054",
+      "tier": 4,
+      "primaryKeyword": "机场节点倍率说明",
+      "variant": "流量倍率怎么算",
+      "targetUrl": "/articles/node-traffic-multiplier-explained/",
+      "intent": "基础概念",
+      "note": "隐性扣量解读"
+    },
+    {
+      "id": "KW-055",
+      "tier": 5,
+      "primaryKeyword": "低价年付机场避坑",
+      "variant": "机场跑路前兆",
+      "targetUrl": "/articles/cheap-annual-airport-risk-checklist/",
+      "intent": "风险避坑",
+      "note": "低价年付风险识别"
+    },
+    {
+      "id": "KW-056",
+      "tier": 5,
+      "primaryKeyword": "机场和VPN区别",
+      "variant": "商业VPN对比机场",
+      "targetUrl": "/articles/airport-vs-traditional-vpn-2027/",
+      "intent": "横向比较",
+      "note": "核心品类区分"
+    },
+    {
+      "id": "KW-057",
+      "tier": 5,
+      "primaryKeyword": "自建节点和买机场哪个划算",
+      "variant": "自建VPS成本",
+      "targetUrl": "/articles/self-hosted-vps-vs-airport-cost-2027/",
+      "intent": "横向比较",
+      "note": "DIY与成品账本对比"
+    },
+    {
+      "id": "KW-058",
+      "tier": 5,
+      "primaryKeyword": "免费代理和收费机场区别",
+      "variant": "WARP替代机场吗",
+      "targetUrl": "/articles/cloudflare-warp-vs-paid-airport/",
+      "intent": "横向比较",
+      "note": "免费替代边界分析"
+    },
+    {
+      "id": "KW-059",
+      "tier": 5,
+      "primaryKeyword": "无限流量机场靠谱吗",
+      "variant": "公平使用限速",
+      "targetUrl": "/articles/unlimited-traffic-airport-caveats/",
+      "intent": "风险避坑",
+      "note": "宣传词去魅分析"
+    },
+    {
+      "id": "KW-060",
+      "tier": 5,
+      "primaryKeyword": "机场订阅导入失败排查",
+      "variant": "订阅报错修复",
+      "targetUrl": "/articles/airport-subscription-import-troubleshooting/",
+      "intent": "故障排查",
+      "note": "高频排障教程"
+    },
+    {
+      "id": "KW-061",
+      "tier": 5,
+      "primaryKeyword": "DNS泄露检测与修复",
+      "variant": "WebRTC防泄露",
+      "targetUrl": "/articles/webrtc-dns-leak-detection-and-fix/",
+      "intent": "故障排查",
+      "note": "隐私排障教程"
+    },
+    {
+      "id": "KW-062",
+      "tier": 5,
+      "primaryKeyword": "开代理国内网站变慢",
+      "variant": "分流异常排查",
+      "targetUrl": "/articles/proxy-slows-domestic-sites-fix/",
+      "intent": "故障排查",
+      "note": "规则分流排障"
+    },
+    {
+      "id": "KW-063",
+      "tier": 5,
+      "primaryKeyword": "节点全部超时怎么办",
+      "variant": "机场连不上排查",
+      "targetUrl": "/articles/all-nodes-timeout-five-step-check/",
+      "intent": "故障排查",
+      "note": "五步故障定位"
+    },
+    {
+      "id": "KW-064",
+      "tier": 5,
+      "primaryKeyword": "机场优惠码核查",
+      "variant": "折后参考价规则",
+      "targetUrl": "/articles/airport-coupon-verification-guide-2027/",
+      "intent": "风险避坑",
+      "note": "防虚标折扣指南"
+    },
+    {
+      "id": "KW-065",
+      "tier": 5,
+      "primaryKeyword": "机场官网防钓鱼核验",
+      "variant": "入口域名核实",
+      "targetUrl": "/articles/verify-official-domain-anti-phishing/",
+      "intent": "风险避坑",
+      "note": "域名安全核验"
+    },
+    {
+      "id": "KW-066",
+      "tier": 5,
+      "primaryKeyword": "Tailscale和机场代理区别",
+      "variant": "WireGuard零信任对比",
+      "targetUrl": "/articles/wireguard-tailscale-vs-personal-proxy/",
+      "intent": "横向比较",
+      "note": "组网与出境区分"
+    },
+    {
+      "id": "KW-067",
+      "tier": 5,
+      "primaryKeyword": "远程办公AI工具代理",
+      "variant": "AI访问稳定方案",
+      "targetUrl": "/articles/remote-work-ai-tools-proxy-plan-2027/",
+      "intent": "场景方案",
+      "note": "高频办公场景"
+    },
+    {
+      "id": "KW-068",
+      "tier": 5,
+      "primaryKeyword": "备用机场搭配方案",
+      "variant": "主力月付配按量包",
+      "targetUrl": "/articles/backup-proxy-line-strategy-2027/",
+      "intent": "场景方案",
+      "note": "抗风险双线方案"
+    }
+  ]
+}

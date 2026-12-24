@@ -1,0 +1,37 @@
+{
+  "name": "2027tiziceping-homes",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "2027梯子测评 (https://2027tiziceping.homes) — 独立机场与代理网络服务评测台账",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "typecheck": "tsc --noEmit",
+    "build": "astro build && node scripts/generate-single-sitemap.mjs && npx pagefind --site dist",
+    "build:astro": "astro build",
+    "index:search": "npx pagefind --site dist",
+    "preview": "astro preview",
+    "qa:ssot": "node scripts/verify-ssot.mjs",
+    "qa:pricing": "node scripts/verify-pricing.mjs",
+    "qa:verify": "node scripts/qa-verify.mjs",
+    "qa:originality": "node scripts/check-originality.mjs",
+    "qa:visual": "node scripts/check-template-diff.mjs",
+    "qa:browser": "node scripts/run-browser-qa.mjs",
+    "qa:compare": "node scripts/generate-visual-comparisons.mjs",
+    "qa:all": "npm.cmd run check && npm.cmd run typecheck && npm.cmd run qa:ssot && npm.cmd run build && npm.cmd run qa:pricing && node scripts/test-calculator-r3.mjs && node scripts/audit-arithmetic-r3.mjs && npm.cmd run qa:verify && npm.cmd run qa:originality && npm.cmd run qa:visual && npm.cmd run qa:browser && npm.cmd run qa:compare",
+    "qa:r3": "node scripts/run-full-qa-r3.mjs",
+    "pack:zips:r3": "node scripts/build-zips-r3.mjs",
+    "pack:zips": "node scripts/build-zips.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.0",
+    "astro": "^5.16.6",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.4.0",
+    "typescript": "^5.9.2"
+  }
+}

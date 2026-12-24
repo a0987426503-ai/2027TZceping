@@ -1,0 +1,51 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+  ariaHidden?: boolean;
+  tone?: 'default' | 'inverted';
+}
+
+const {
+  size = 28,
+  class: className = '',
+  ariaHidden = true,
+  tone = 'default',
+} = Astro.props;
+
+const isInverted = tone === 'inverted';
+const frameStroke = isInverted ? '#EDEBF4' : '#1B1726';
+const frameFill = isInverted ? '#211C33' : '#FCFCFE';
+const railFill = isInverted ? '#8C8AE6' : '#34329E';
+const barPrimary = isInverted ? '#EDEBF4' : '#1B1726';
+const accentFill = isInverted ? '#C45B96' : '#8B2660';
+const tickStroke = isInverted ? '#ABA5BD' : '#5A5468';
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 36 36"
+  width={size}
+  height={size}
+  class:list={['tz-brand-mark', className]}
+  aria-hidden={ariaHidden ? 'true' : undefined}
+  role={ariaHidden ? undefined : 'img'}
+  aria-label={ariaHidden ? undefined : '2027梯子测评'}
+  focusable="false"
+>
+  <rect x="1.5" y="1.5" width="33" height="33" rx="2" fill={frameFill} stroke={frameStroke} stroke-width="2" />
+  <rect x="7" y="7" width="3.5" height="22" fill={railFill} />
+  <path d="M10.5 11H13 M10.5 16H12.5 M10.5 21H13 M10.5 26H12.5" stroke={tickStroke} stroke-width="1.25" />
+  <rect x="10.5" y="7" width="18.5" height="4" fill={barPrimary} />
+  <rect x="14.5" y="14.5" width="14.5" height="3.5" fill={railFill} />
+  <rect x="14.5" y="20.5" width="9.5" height="3.5" fill={accentFill} />
+  <rect x="25.5" y="20.5" width="3.5" height="3.5" fill={frameFill} stroke={accentFill} stroke-width="1.25" />
+  <rect x="10.5" y="26" width="14" height="3" fill={barPrimary} />
+</svg>
+
+<style>
+  .tz-brand-mark {
+    display: block;
+    flex-shrink: 0;
+  }
+</style>

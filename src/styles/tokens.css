@@ -1,0 +1,93 @@
+/* ==========================================================================
+   2027梯子测评 (2027tiziceping.homes) — Design Tokens
+   System: 「靛青印本 / 测评方志」 Indigo-Plum Archival Monograph × Precision Ledger
+   Prefix: --tz-*
+   ========================================================================== */
+
+:root {
+  /* --- Core Palette (Strict Archival Indigo-Plum System) --- */
+  --tz-paper: #F3F2F7;
+  --tz-sheet: #FCFCFE;
+  --tz-wash: #E9E6F2;
+  --tz-rule: #D5D1E0;
+  --tz-rule-strong: #9F97B3;
+  --tz-ink: #1B1726;
+  --tz-muted: #5A5468;
+  --tz-cobalt: #34329E;
+  --tz-cobalt-hover: #26247C;
+  --tz-magenta: #8B2660;
+  --tz-sage: #245C4B;
+
+  /* --- Dark Monograph Footer --- */
+  --tz-footer-bg: #151221;
+  --tz-footer-ink: #EDEBF4;
+  --tz-footer-muted: #ABA5BD;
+  --tz-footer-rule: #2D2740;
+  --tz-footer-hover: #FFFFFF;
+
+  /* --- Subtle Tinted Washes (Derived from Primary Family Only) --- */
+  --tz-cobalt-wash: #ECEBF8;
+  --tz-cobalt-rule: #BDBCE3;
+  --tz-magenta-wash: #F5EAF1;
+  --tz-magenta-rule: #DFBBD0;
+  --tz-sage-wash: #E7F0EC;
+  --tz-sage-rule: #B6D0C6;
+  --tz-backdrop: rgba(21, 18, 33, 0.48);
+
+  /* --- Typography (Zero External Font CDNs) --- */
+  --tz-font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --tz-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --tz-text-xs: 0.75rem;      /* 12px */
+  --tz-text-sm: 0.875rem;     /* 14px */
+  --tz-text-base: 0.96875rem; /* 15.5px */
+  --tz-text-md: 1.0625rem;    /* 17px */
+  --tz-text-lg: 1.25rem;      /* 20px */
+  --tz-text-xl: clamp(1.35rem, 1.15rem + 0.7vw, 1.65rem);
+  --tz-text-2xl: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem);
+  --tz-text-display: clamp(1.95rem, 1.45rem + 2vw, 2.9rem);
+
+  --tz-leading-tight: 1.2;
+  --tz-leading-snug: 1.38;
+  --tz-leading-normal: 1.6;
+  --tz-leading-relaxed: 1.78;
+
+  /* --- Tracking --- */
+  --tz-track-tight: -0.02em;
+  --tz-track-normal: 0;
+  --tz-track-wide: 0.06em;
+  --tz-track-index: 0.12em;
+
+  /* --- Spacing Scale (4px baseline) --- */
+  --tz-space-1: 0.25rem;
+  --tz-space-2: 0.5rem;
+  --tz-space-3: 0.75rem;
+  --tz-space-4: 1rem;
+  --tz-space-5: 1.25rem;
+  --tz-space-6: 1.5rem;
+  --tz-space-8: 2rem;
+  --tz-space-10: 2.5rem;
+  --tz-space-12: 3rem;
+  --tz-space-16: 4rem;
+
+  /* --- Geometry (Sharp Archival Drafting Aesthetic) --- */
+  --tz-radius: 2px;
+  --tz-radius-none: 0px;
+  --tz-border: 1px solid var(--tz-rule);
+  --tz-border-strong: 1px solid var(--tz-rule-strong);
+  --tz-border-ink: 1px solid var(--tz-ink);
+  --tz-shadow-none: none;
+
+  /* --- Layout Metrics --- */
+  --tz-container-max: 1180px;
+  --tz-gutter-mobile: 1rem;
+  --tz-gutter-desktop: 1.5rem;
+  --tz-header-h: 64px;
+  --tz-rail-w: 116px;
+
+  /* --- Layers & Motion --- */
+  --tz-z-header: 40;
+  --tz-z-backdrop: 60;
+  --tz-z-drawer: 70;
+  --tz-transition: 150ms cubic-bezier(0.2, 0, 0, 1);
+}

@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ToolCompare from '../../../components/ToolCompare.astro';
+import { brands, plans } from '../../../data';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '测算工具', href: '/tools/' },
+    { name: '品牌横向比对', href: '/tools/compare/' },
+  ]),
+];
+---
+<BaseLayout
+  title="品牌横向比对 — 多家服务商参数、周期与优惠同屏对照 | 2027梯子测评"
+  description="自由勾选2至3家现役服务商，同屏核对线路属性、协议组合、公开优惠码、可用计费周期、最低单GB成本与入门预算。"
+  canonicalPath="/tools/compare/"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/tools/">测算工具</a><span>/</span><span>品牌横向比对</span>
+      </nav>
+      <h1>服务商横向比对</h1>
+      <p class="tz-lead">勾选任意 2 至 3 家服务商即可同屏展开关键参数对照。建议先锁定自己的付款周期偏好，再比较最低入门额与单 GB 成本。</p>
+    </div>
+  </section>
+  <section class="tz-section">
+    <div class="tz-container">
+      <p class="tz-scroll-hint">窄屏可左右滑动查看全部对比列</p>
+      <ToolCompare brands={brands} plans={plans} />
+      <div class="tz-callout-subtle tz-mt-md">
+        <h2>横向对照的三个实用判断顺序</h2>
+        <div class="tz-prose">
+          <ul>
+            <li><strong>先看计费结构覆盖面：</strong>若你仅想小额试水，优先勾选同时提供月付档位的服务商；若打算作为全年低频备用，则重点比较是否配备单次买断包。</li>
+            <li><strong>再看协议栈匹配度：</strong>绝大多数桌面与移动客户端均能顺利导入 VLESS 订阅；若你习惯旧款软件或需要备用传输方式，可重点关注同时标明 Trojan 的选项。</li>
+            <li><strong>最后核算真实单价：</strong>入门标价低并不总意味着更划算——需结合每月实际配额及是否按月重置，必要时切换至 <a class="tz-link-inline" href="/tools/cost-calculator/">成本精算器</a> 进一步筛选。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

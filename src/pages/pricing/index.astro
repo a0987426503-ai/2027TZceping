@@ -1,0 +1,585 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PricingMatrix from '../../components/PricingMatrix.astro';
+import { brands, plans, computePlanPricing, formatCny } from '../../data';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const brandMap = Object.fromEntries(brands.map((b) => [b.slug, b]));
+
+const monthlyPlans = plans.filter((p) => p.billingCycle === 'monthly');
+const annualResetPlans = plans.filter((p) => p.billingCycle === 'annual');
+const annualSharedPlans = plans.filter((p) => p.billingCycle === 'custom_annual');
+const onetimePlans = plans.filter((p) => p.billingCycle === 'onetime');
+
+const median = (nums: number[]) => {
+  if (!nums.length) return 0;
+  const s = [...nums].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+};
+
+const cycleStats = [
+  { label: '常规月租', list: monthlyPlans, note: '每满一个账单周期自动补足份额，随时止损或升档，试错负担轻。' },
+  { label: '逐期刷新年包', list: annualResetPlans, note: '一次性结清整年费用，后续每个账期节点重新发放固定额度。' },
+  { label: '整年共用池', list: annualSharedPlans, note: '一整年共同支取同一笔总量，按需扣减，绝不能平均拆成月额。' },
+  { label: '单笔储备买断', list: onetimePlans, note: '单次购入后余额持续留存，脱离月度计时器，专供停机替补。' },
+].map((g) => {
+  const calcs = g.list.map((p) => computePlanPricing(p));
+  const prices = calcs.map((c) => c.effectivePriceCny);
+  const perGbs = calcs.map((c) => c.perGbPriceCny);
+  return {
+    label: g.label,
+    count: g.list.length,
+    minPrice: Math.min(...prices),
+    maxPrice: Math.max(...prices),
+    medianPerGb: median(perGbs),
+    minPerGb: Math.min(...perGbs),
+    maxPerGb: Math.max(...perGbs),
+    note: g.note,
+  };
+});
+
+// Exact integer-cent helpers for transparent dynamic math
+const toCents = (cny: number) => Math.round((cny + Number.EPSILON) * 100);
+const fmtCents = (cents: number) => formatCny(cents / 100);
+const describePriceDiff = (leftCents: number, rightCents: number) => {
+  const diffCents = Math.abs(leftCents - rightCents);
+  const relation: '高于' | '低于' | '相同' =
+    leftCents > rightCents ? '高于' : leftCents < rightCents ? '低于' : '相同';
+  return {
+    relation,
+    diffCents,
+    diffText: diffCents === 0 ? '持平' : `相差 ¥${fmtCents(diffCents)}`,
+  };
+};
+
+const computedAll = plans.map((p) => ({
+  plan: p,
+  brand: brandMap[p.brandSlug],
+  calc: computePlanPricing(p),
+}));
+
+// Monthly budget bands (real SSOT counts & concise brand + figure references)
+const monthlyBands = [
+  {
+    key: 'under20',
+    label: '¥20 以下',
+    desc: '试水摸底与极简文字办公层',
+    items: computedAll.filter((x) => x.plan.billingCycle === 'monthly' && toCents(x.calc.effectivePriceCny) < 2000),
+    takeaway: '首笔掏钱最少，适合用来验证本地宽带兼容性与客服回应速度；若刚过半个月便频频逼近余额红线，宜提前算清跳升相邻中档的边际差价。',
+  },
+  {
+    key: '20to39',
+    label: '¥20 – ¥39',
+    desc: '日常检索、远程会议与轻影音层',
+    items: computedAll.filter((x) => x.plan.billingCycle === 'monthly' && toCents(x.calc.effectivePriceCny) >= 2000 && toCents(x.calc.effectivePriceCny) <= 3999),
+    takeaway: '常见容量落在百余 GB 到两百多 GB 区间，能稳妥消化偶发的系统镜像拉取，是目前单人长期保留最易拿捏余量与支出的中枢带。',
+  },
+  {
+    key: '40to69',
+    label: '¥40 – ¥69',
+    desc: '高频流媒体与多终端并行层',
+    items: computedAll.filter((x) => x.plan.billingCycle === 'monthly' && toCents(x.calc.effectivePriceCny) >= 4000 && toCents(x.calc.effectivePriceCny) <= 6999),
+    takeaway: '桌面电脑、手机与平板共同在线时不必天天盯着余量表抠着用，单 GB 均价通常较入门小档显著回落。',
+  },
+  {
+    key: '70plus',
+    label: '¥70 及以上',
+    desc: '重度大文件同步与家庭共享层',
+    items: computedAll.filter((x) => x.plan.billingCycle === 'monthly' && toCents(x.calc.effectivePriceCny) >= 7000),
+    takeaway: '适合单月吞吐稳定跨过四百 GB 的重度场景，选一档高容量主账号往往比拼凑两张小卡更便于管理且账面更省。',
+  },
+].map((b) => {
+  const sorted = [...b.items].sort((a, z) => a.calc.effectivePriceCny - z.calc.effectivePriceCny);
+  const minGb = Math.min(...sorted.map((x) => x.plan.trafficGb));
+  const maxGb = Math.max(...sorted.map((x) => x.plan.trafficGb));
+  const reps = sorted.slice(0, 3).map((x) => `${x.brand.name} ¥${formatCny(x.calc.effectivePriceCny)}（${x.plan.trafficGb}GB）`);
+  return {
+    ...b,
+    count: b.items.length,
+    gbRange: `${minGb}GB – ${maxGb}GB`,
+    medPerGb: median(b.items.map((x) => x.calc.perGbPriceCny)),
+    reps,
+  };
+});
+
+// Annual reset under ¥100 vs 100+ vs shared annual vs onetime
+const annualResetSub100 = computedAll
+  .filter((x) => x.plan.billingCycle === 'annual' && toCents(x.calc.effectivePriceCny) < 10000)
+  .sort((a, z) => a.calc.effectivePriceCny - z.calc.effectivePriceCny);
+
+const annualReset100Plus = computedAll
+  .filter((x) => x.plan.billingCycle === 'annual' && toCents(x.calc.effectivePriceCny) >= 10000)
+  .sort((a, z) => a.calc.effectivePriceCny - z.calc.effectivePriceCny);
+
+const onetimeSorted = computedAll
+  .filter((x) => x.plan.billingCycle === 'onetime')
+  .sort((a, z) => a.calc.effectivePriceCny - z.calc.effectivePriceCny);
+
+// Real dynamic pair-ups with exact integer-cent math (avoid repeating verbatim plan names)
+const byId = Object.fromEntries(computedAll.map((x) => [x.plan.id, x]));
+const pairComparisons = [
+  {
+    scene: '轻度常驻一年总账',
+    left: byId['jilianyun-01'],
+    right: byId['sujie-02'],
+    leftDesc: '低门槛灵活月档',
+    rightDesc: '高容量年付刷新档',
+    calcNote: () => {
+      const lYear = toCents(byId['jilianyun-01'].calc.effectivePriceCny) * 12;
+      const rYear = toCents(byId['sujie-02'].calc.effectivePriceCny);
+      const cmp = describePriceDiff(lYear, rYear);
+      return `左侧连订十二期累计 ¥${fmtCents(lYear)}（合计 720GB），${cmp.relation}右侧一次付清的 ¥${fmtCents(rYear)}（每期 70GB，满用合计 840GB），整年${cmp.diffText}；但左侧可在第二个月随时抽身止损。`;
+    },
+  },
+  {
+    scene: '同家月租与储备包比算',
+    left: byId['huanqiuti-02'],
+    right: byId['huanqiuti-07'],
+    leftDesc: '入门主力月档（折后估算）',
+    rightDesc: '轻量应急储备包（折后估算）',
+    calcNote: () => {
+      const lYear = toCents(byId['huanqiuti-02'].calc.effectivePriceCny) * 12;
+      const lOne = toCents(byId['huanqiuti-02'].calc.effectivePriceCny);
+      const rOne = toCents(byId['huanqiuti-07'].calc.effectivePriceCny);
+      const cmpOne = describePriceDiff(lOne, rOne);
+      const cmpYear = describePriceDiff(lYear, rOne);
+      return `双方均按合作系数折算：主力月档单期 ¥${fmtCents(lOne)} 即给 110GB（${cmpOne.relation}储备包单笔 ¥${fmtCents(rOne)}，${cmpOne.diffText}），连订全年 ¥${fmtCents(lYear)}（${cmpYear.relation}储备包，${cmpYear.diffText}）；储备包仅 30GB 且不限时。若一年实际用到 30GB 以上且分布多月，主力月档划算得多；仅极低频偶尔急救才显储备包省心。`;
+    },
+  },
+  {
+    scene: '按期刷新与整年共享池',
+    left: byId['tiziyun-03'],
+    right: byId['muguangjiasu-03'],
+    leftDesc: '百元内按期刷新档',
+    rightDesc: '整年共用小总量池',
+    calcNote: () => {
+      const lYear = toCents(byId['tiziyun-03'].calc.effectivePriceCny);
+      const rYear = toCents(byId['muguangjiasu-03'].calc.effectivePriceCny);
+      const cmp = describePriceDiff(lYear, rYear);
+      return `左侧整年支出 ¥${fmtCents(lYear)}，${cmp.relation}右侧的 ¥${fmtCents(rYear)}（${cmp.diffText}）；左侧每期补足 60GB（满额可达 720GB），右侧全年共享 70GB 封顶。两者虽皆为年结，实际容量相距逾十倍，切记不可将右侧平摊成固定月额。`;
+    },
+  },
+  {
+    scene: '波峰型大池与常规月档',
+    left: byId['shanyue-05'],
+    right: byId['muguangjiasu-02'],
+    leftDesc: '整年 1024GB 共用池',
+    rightDesc: '三百 GB 均衡月档',
+    calcNote: () => {
+      const lYear = toCents(byId['shanyue-05'].calc.effectivePriceCny);
+      const r4Months = toCents(byId['muguangjiasu-02'].calc.effectivePriceCny) * 4;
+      const cmp = describePriceDiff(lYear, r4Months);
+      return `整年大池标价 ¥${fmtCents(lYear)}，${cmp.relation}右侧连订四期总和（1200GB，需 ¥${fmtCents(r4Months)}），${cmp.diffText}。请注意两者的使用时长（1 年 vs 4 个月）、配额结构（全年共用 vs 按月重置）与付款条件（一次年付 vs 分期月付）并不相同，不能仅凭总金额推断绝对性价比。若一年当中仅两三个项目季集中拉取资料、其余月份极少打开，整年大池能大幅压缩闲置浪费。`;
+    },
+  },
+  {
+    scene: '中低预算跨档边际验算',
+    left: byId['yunjixiexian-01'],
+    right: byId['guangsuyun-02'],
+    leftDesc: '150GB 常规月档',
+    rightDesc: '200GB 进阶月档',
+    calcNote: () => {
+      const lPrice = toCents(byId['yunjixiexian-01'].calc.effectivePriceCny);
+      const rPrice = toCents(byId['guangsuyun-02'].calc.effectivePriceCny);
+      const cmp = describePriceDiff(rPrice, lPrice);
+      const extraGb = byId['guangsuyun-02'].plan.trafficGb - byId['yunjixiexian-01'].plan.trafficGb;
+      const marginal = Math.round(cmp.diffCents / extraGb);
+      return `右侧月价${cmp.relation}左侧（${cmp.diffText}），换来新增 ${extraGb}GB，增量部分边际单价约 ¥${fmtCents(marginal)}/GB。若月底经常触发余额提醒，直接上移一档比临时加购更经济。`;
+    },
+  },
+  {
+    scene: '两档 80GB 年包横比',
+    left: byId['yinxingren-03'],
+    right: byId['langwang-03'],
+    leftDesc: '单协议 80GB 年包',
+    rightDesc: '双协议 80GB 年包',
+    calcNote: () => {
+      const lPrice = toCents(byId['yinxingren-03'].calc.effectivePriceCny);
+      const rPrice = toCents(byId['langwang-03'].calc.effectivePriceCny);
+      const cmp = describePriceDiff(rPrice, lPrice);
+      return `两档满用全年均提供 960GB，右侧整单${cmp.relation}左侧（${cmp.diffText}）。此时更值得权衡的是手头终端需不需要双协议回退弹性，而非死抠单 GB 相差的一两分钱。`;
+    },
+  },
+];
+
+// Cash-flow scenario table computed cleanly without duplicating raw plan names
+const annualResetOrigMin = Math.min(
+  ...annualResetPlans.filter((p) => p.brandSlug !== 'huanqiuti').map((p) => toCents(p.originalPriceCny))
+);
+const annualResetAllMin = Math.min(...annualResetPlans.map((p) => toCents(computePlanPricing(p).effectivePriceCny)));
+const annualSharedMin = Math.min(...annualSharedPlans.map((p) => toCents(computePlanPricing(p).effectivePriceCny)));
+const annualSharedMax = Math.max(...annualSharedPlans.map((p) => toCents(computePlanPricing(p).effectivePriceCny)));
+
+const cashflowRows = [
+  {
+    role: '新环境摸底测试（1–2 个月）',
+    strategy: '单开最低门槛常规月档，拒绝首单年付',
+    budgetRef: `¥${fmtCents(Math.min(...monthlyPlans.map((p) => toCents(computePlanPricing(p).effectivePriceCny))))} – ¥25 / 期`,
+    reason: '用一顿快餐的试错金额验证晚高峰可用性、本地宽带兼容与工单回应速度，随时抽身毫无沉没包袱。',
+  },
+  {
+    role: '单人平稳办公（全年均匀）',
+    strategy: '实测满意后切入百元级按期刷新年包',
+    budgetRef: `原价 ¥${fmtCents(annualResetOrigMin)} – ¥${fmtCents(toCents(annualReset100Plus[0].calc.effectivePriceCny))}（含环球梯 8 折参考最低 ¥${fmtCents(annualResetAllMin)}）/ 年一次付清`,
+    reason: '把全年开支压进百元上下且免去每月缴费琐事；只要每月消耗低于配额上限，实际支出远低于按月散买。',
+  },
+  {
+    role: '主力＋备用双轨护航',
+    strategy: '主号选均衡月租，副号配小额永久储备包',
+    budgetRef: `月租常规开支＋单笔 ¥${fmtCents(toCents(onetimeSorted[0].calc.effectivePriceCny))} – ¥${fmtCents(toCents(byId['tiziyun-04'].calc.effectivePriceCny))} 应急`,
+    reason: '兼顾平时流畅体验与极端情况不断联。两者宜分散在不同服务商下，避免单一出口检修造成全盘停摆。',
+  },
+  {
+    role: '淡旺季极度悬殊人群',
+    strategy: '优先考虑整年共用总量池或按需短开月租',
+    budgetRef: `¥${fmtCents(annualSharedMin)} – ¥${fmtCents(annualSharedMax)} / 年总池`,
+    reason: '出差季或寒暑假两周集中消耗，其余闲置月份几乎为零，避免逐月清零造成的反复空转浪费。',
+  },
+];
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '资费索引', href: '/pricing/' },
+  ]),
+];
+---
+<BaseLayout
+  title="资费索引 — 78档参考套餐全貌、预算分层与配对验算 | 2027梯子测评"
+  description="按周期拆解20家服务商78档公开参考方案，内置动态配对验算、月付预算分层、年度现金流规划与避坑对照。"
+  canonicalPath="/pricing/"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>资费索引</span>
+      </nav>
+      <h1>78 档参考套餐资费索引</h1>
+      <p class="tz-lead">
+        本站从 {brands.length} 家现役服务商的公开价目中整理了 {plans.length} 条可核对记录：涵盖常规月租 {monthlyPlans.length} 档、逐期刷新年包 {annualResetPlans.length} 档、整年共用池 {annualSharedPlans.length} 档及单笔储备买断 {onetimePlans.length} 档。下文先呈现四大轨道统计与全部 78 档可筛选明细表，随后展开配对验算、预算分层、现金流规划与避坑对照。
+      </p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <h2>一、四大计费轨道横向统计（实时汇总）</h2>
+      <div class="tz-table-scroll tz-mb-sm">
+        <table class="tz-ledger-table">
+          <thead>
+            <tr>
+              <th>轨道类别</th>
+              <th>档位数</th>
+              <th>整单参考区间</th>
+              <th>中位每GB成本</th>
+              <th>每GB区间</th>
+              <th>计费属性说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cycleStats.map((st) => (
+              <tr>
+                <td><strong>{st.label}</strong></td>
+                <td class="tz-tabular">{st.count} 档</td>
+                <td class="tz-tabular">¥{formatCny(st.minPrice)} – ¥{formatCny(st.maxPrice)}</td>
+                <td class="tz-tabular">¥{formatCny(st.medianPerGb)}/GB</td>
+                <td class="tz-tabular">¥{formatCny(st.minPerGb)} – ¥{formatCny(st.maxPerGb)}</td>
+                <td class="tz-cell-wrap">{st.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="tz-mt-md tz-mb-sm">二、全部 78 档参考明细表（支持周期筛选、检索与排序）</h2>
+      <PricingMatrix plans={plans} showFilter={true} />
+
+      <div class="tz-kv-grid tz-two-col tz-mt-md tz-mb-sm">
+        <article class="tz-panel">
+          <h2>为什么要先把总价与配额拆成两把尺子</h2>
+          <div class="tz-prose">
+            <p>
+              横向挑选网络工具时，最隐蔽的陷阱就是只盯着页面里最大的那个数字排高下：把年初一次划扣的全年账单跟单月小额续费放在同一把秤上，或者望文生义地把整年总池误判成每月初重新补足。为了让每一笔账目都经得起推敲，本页强制把“扣款频率”和“容量刷新机制”彻底解耦：遇到年结条目，主数值呈现除以 12 的月均摊算参考，副栏注明一次掏出的整单总额；容量栏则严守“逐期清零”“整年共用”“永久留存”三类界线。
+            </p>
+            <p>
+              细看上表的中位数也能读出行业定价逻辑：逐期刷新年包把单 GB 压得略低，换取的是用户预付整年现金流；常规月租单价高出几分，换来的是体验欠佳随时喊停的主动权；而原价口径下的单笔储备买断普遍将每 GB 推过一元大关（环球梯大额买断包按 8 折参考后落在 ¥0.55 – ¥0.99/GB），核心原因在于运维侧需长期为您维护有效账号与跨年度突发吞吐空间。
+            </p>
+          </div>
+        </article>
+        <article class="tz-panel">
+          <h2>读懂账面数字前的三个基本共识</h2>
+          <div class="tz-prose">
+            <p>
+              <strong>共识甲｜低单价不等同于真实省钱：</strong>漂亮的每 GB 数值往往以您耗满七八成配额为前提。假如平时一个月只跑掉 15GB，硬买大容量虽然看似折算低廉，摊到实际消耗的每 GB 反而陡增数倍。
+            </p>
+            <p>
+              <strong>共识乙｜折算值不等同于当下扣款：</strong>主栏写着“约 ¥8/月”的年度合约，收银台依然会一次性划走近百元现金。掏钱前务必衡量这笔固定支出是否影响自身流动性。
+            </p>
+            <p>
+              <strong>共识丙｜刷新锚点决定首期天数：</strong>同为月度配额，自然月首日清零与按付款纪念日满三十天循环，在月下旬下单时首期能享受的有效窗口相去甚远，落单前建议留意规则细节。
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <section class="tz-mt-md tz-mb-sm" aria-label="真实配对验算">
+        <h2>三、真实配对验算：月租、重置年包与总量池怎么算才不吃亏</h2>
+        <p class="tz-muted-copy tz-mb-sm">
+          下方以整分精度（整数分换算）动态抓取库内现役条目配对计算，避开凭印象瞎猜，用全年账本直观看懂每种结构背后的得失。
+        </p>
+        <div class="tz-table-scroll">
+          <table class="tz-ledger-table">
+            <thead>
+              <tr>
+                <th>演算场景</th>
+                <th>对照项甲</th>
+                <th>对照项乙</th>
+                <th>实算账目拆解与取舍结论</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pairComparisons.map((row) => (
+                <tr>
+                  <td><strong>{row.scene}</strong></td>
+                  <td class="tz-cell-wrap">
+                    <a class="tz-link-inline" href={`/providers/${row.left.brand.slug}/`}>{row.left.brand.name}</a> · {row.leftDesc}<br />
+                    <span class="tz-muted-copy tz-tabular">{row.left.calc.displayPrimaryPrice}（{row.left.plan.trafficGb}GB）</span>
+                  </td>
+                  <td class="tz-cell-wrap">
+                    <a class="tz-link-inline" href={`/providers/${row.right.brand.slug}/`}>{row.right.brand.name}</a> · {row.rightDesc}<br />
+                    <span class="tz-muted-copy tz-tabular">{row.right.calc.displayPrimaryPrice}（{row.right.plan.trafficGb}GB）</span>
+                  </td>
+                  <td class="tz-cell-wrap">{row.calcNote()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tz-mt-md tz-mb-sm" aria-label="不同预算档位可买到什么">
+        <h2>四、不同预算档位可买到什么？（按库内实时分布统计）</h2>
+        <div class="tz-table-scroll tz-mb-sm">
+          <table class="tz-ledger-table">
+            <thead>
+              <tr>
+                <th>月租预算段</th>
+                <th>可选档位</th>
+                <th>流量覆盖区间</th>
+                <th>中位每GB</th>
+                <th>入门代表参考</th>
+                <th>选购判断要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              {monthlyBands.map((b) => (
+                <tr>
+                  <td><strong>{b.label}</strong><br /><span class="tz-muted-copy">{b.desc}</span></td>
+                  <td class="tz-tabular">{b.count} 档</td>
+                  <td class="tz-tabular">{b.gbRange}</td>
+                  <td class="tz-tabular">¥{formatCny(b.medPerGb)}/GB</td>
+                  <td class="tz-cell-wrap">{b.reps.join('；')}</td>
+                  <td class="tz-cell-wrap">{b.takeaway}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tz-kv-grid tz-two-col">
+          <article class="tz-panel">
+            <h3>年度长周期：百元线上下如何区分</h3>
+            <div class="tz-prose">
+              <p>
+                在逐期刷新类年包中，总价落在 <strong>¥100 以内</strong> 的共有 <strong>{annualResetSub100.length} 档</strong>（横跨 ¥{formatCny(annualResetSub100[0].calc.effectivePriceCny)} 至 ¥{formatCny(annualResetSub100[annualResetSub100.length - 1].calc.effectivePriceCny)}），多配备 45GB 到 70GB 月度刷新量，最贴合节奏平稳、讨厌反复续单的检索人群；跨越 <strong>¥100 门槛</strong> 的有 <strong>{annualReset100Plus.length} 档</strong>（{annualReset100Plus.map((x) => `${x.brand.name} ¥${formatCny(x.calc.effectivePriceCny)}`).join('、')}），特征是每月上限提升至 80GB 或保留单品牌单一精简入口。
+              </p>
+              <p>
+                另有 <strong>{annualSharedPlans.length} 档</strong> 采取整年共用总量制（{annualSharedPlans.map((p) => {
+                  const c = computePlanPricing(p);
+                  return `${brandMap[p.brandSlug].name} ¥${formatCny(c.effectivePriceCny)}（总计 ${p.trafficGb}GB）`;
+                }).join('；')}），优势在于淡季毫无清零亏损、旺季能集中释放流量，务必别按月度定额误读。
+              </p>
+            </div>
+          </article>
+          <article class="tz-panel">
+            <h3>单笔储备买断：阶梯分布与定位</h3>
+            <div class="tz-prose">
+              <p>
+                库内现存单笔储备买断包共 <strong>{onetimePlans.length} 档</strong>，整单跨度 ¥{formatCny(onetimeSorted[0].calc.effectivePriceCny)} 至 ¥{formatCny(onetimeSorted[onetimeSorted.length - 1].calc.effectivePriceCny)}，容量由 {Math.min(...onetimeSorted.map((x) => x.plan.trafficGb))}GB 延展至 {Math.max(...onetimeSorted.map((x) => x.plan.trafficGb))}GB。入门百元内小包（{onetimeSorted.slice(0, 3).map((x) => `${x.brand.name} ¥${formatCny(x.calc.effectivePriceCny)}`).join('、')}）尤其适合留在手机里充当突发断联兜底。
+              </p>
+              <p>
+                若企图长期拿储备包充当主力替代月租，往往不出两个月就会感到单价高昂；反之，一旦主力出口遇上计划外检修或跨省差旅急需稳定连接，随时切去零月租静置的储备包反而最省心。
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tz-mt-md tz-mb-sm" aria-label="年度现金流规划与周期策略">
+        <h2>五、不同使用阶段的年度现金流规划参考</h2>
+        <div class="tz-table-scroll">
+          <table class="tz-ledger-table">
+            <thead>
+              <tr>
+                <th>所处阶段 / 角色</th>
+                <th>推荐组合策略</th>
+                <th>常见现金支出范围</th>
+                <th>配置底层逻辑</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cashflowRows.map((c) => (
+                <tr>
+                  <td><strong>{c.role}</strong></td>
+                  <td class="tz-cell-wrap">{c.strategy}</td>
+                  <td class="tz-tabular">{c.budgetRef}</td>
+                  <td class="tz-cell-wrap">{c.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tz-mt-md tz-mb-sm" aria-label="合作系数核查与共享池边界">
+        <div class="tz-kv-grid tz-two-col">
+          <article class="tz-panel">
+            <h2>六、关于 8 折参考额与公开代码的实用核查法</h2>
+            <div class="tz-prose">
+              <p>
+                在本站数据规范里，唯独环球梯依据专属合作系数 0.8 并列呈现折后参考值与原始挂牌价；其余十九家纵使公开备案了优惠代码，站内仍旧严格沿用原始售价入账，不提前做抵扣预测，以防把附带条件的阶段活动包装成无门槛底价。
+              </p>
+              <p>
+                实际落单时推荐执行四步验真：第一步，抄下本页原价与标称配额；第二步，跳转外部收银台确认周期选项没有被默认切到高阶档位；第三步，把代码粘进抵扣框并点击校验按钮，亲眼确认右侧实付总额往下跳动；第四步，假如弹窗提示失效、仅限首单新户或档位不符，立刻回归当前真实标价重新权衡候选名单，切忌在总额未变时匆匆结账。
+              </p>
+            </div>
+          </article>
+          <article class="tz-panel">
+            <h2>七、整年共用池与永久买断的适用边界</h2>
+            <div class="tz-prose">
+              <p>
+                判断自己该不该选择整年共用池，最直观的方法是把过去半年的消耗画成折线图。倘若每月波幅不超过两成，逐期刷新往往更贴身；如果呈显著脉冲形态——比如寒暑假、年终冲刺或出差那两周猛跑上百 GB，其余十个月寥寥无几——共用池就能把淡季本该作废的余量留到高峰集中兑现。
+              </p>
+              <p>
+                请务必坚守一条核算铁律：<strong>绝不能拿整年共用池的总量除以 12 当成月度定额去和逐期刷新类横比</strong>。前者全年支取上限就是标称数字，耗尽便停；后者在满额利用情形下全年可用总量等于单期数值的十二倍，两者量级相差悬殊。
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tz-mt-md tz-mb-sm" aria-label="四类高频消费误区对照表">
+        <h2>八、四类高频消费误区对照表</h2>
+        <div class="tz-table-scroll">
+          <table class="tz-ledger-table">
+            <thead>
+              <tr>
+                <th>常见误区现象</th>
+                <th>真实账目逻辑</th>
+                <th>实操避坑动作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>把“月均摊算”看作可单月付</strong></td>
+                <td class="tz-cell-wrap">标着月均七至十元的年度商品，收银台下单瞬间会划走全年整单金额，中途退费须遵循对方公开细则。</td>
+                <td class="tz-cell-wrap">新环境初测统一走灵活月租，连续跑稳四周满意再谈锁全年。</td>
+              </tr>
+              <tr>
+                <td><strong>把整年共用池误读成逐月刷新</strong></td>
+                <td class="tz-cell-wrap">整年七十 GB 总池整整三百六十五天共用一笔余额；若照高清追剧节奏耗用，可能半月就提前见底。</td>
+                <td class="tz-cell-wrap">先认准容量栏“全年共用”标记，立即改按总池除以使用月数重估。</td>
+              </tr>
+              <tr>
+                <td><strong>拿储备包的每 GB 单价直接否决它</strong></td>
+                <td class="tz-cell-wrap">永久留存需要长期维持账户存活与路由冗余，单 GB 价格偏高属合理保险溢价，并非虚标。</td>
+                <td class="tz-cell-wrap">把它归进“停摆应急预算”，只评估保留成本是否舒适，不拿它和主力月租硬拼。</td>
+              </tr>
+              <tr>
+                <td><strong>只看首单特价忽略次期续扣</strong></td>
+                <td class="tz-cell-wrap">不少促销仅照顾首期订单，到期即自动跳回原价，倘若默认开启周期代扣，易引发计划外支出。</td>
+                <td class="tz-cell-wrap">付前截存周期与续费细则，并顺手取消非必要的自动续扣勾选。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tz-mt-md tz-mb-sm" aria-label="多人合买与公共快照核读准则">
+        <div class="tz-kv-grid tz-two-col">
+          <article class="tz-panel">
+            <h2>九、关于多人合租分摊的成本与风险提醒</h2>
+            <div class="tz-prose">
+              <p>
+                不少学生宿舍或小团队会动念合买一档大容量月租来均摊开销。单从数学上看，确实能把人均账面拉低到一杯饮料钱，但在掏钱之前不妨算清三笔隐性账：第一笔是并发约束账，一旦人数超过对方许可的同时在线设备数，轻则频繁踢下线、重则触发风控停权；第二笔是耗流失衡账，若某位成员后台挂着全天候云盘备份，短短三天就能吃光全组配额，反而引发内部摩擦；第三笔是凭据安全账，共享同一条订阅串意味任何一人不小心截图泄露，其余所有人都得跟着重新换址。相比之下，各买各自贴合用量的小档位，长远看往往更清爽也更省纠纷。
+              </p>
+            </div>
+          </article>
+          <article class="tz-panel">
+            <h2>十、怎样理性看待公开快照与历史价差</h2>
+            <div class="tz-prose">
+              <p>
+                任何第三方整理台账记录的都是抓取那一刻的公开挂牌状态，而运营商随时会因为上游带宽采购变动、节日限流促销或汇兑波动重写价目表。您有时会发觉去年收藏帖里的某张旧档早已绝版，或者同价位流量悄悄上下微调了一二十 GB，这在跨境工具领域属于常态。因此阅读本页表格时，最佳姿态是先把它当作缩小候选圈的坐标罗盘——锁定符合自身现金节奏与结构偏好的两到三家后，再以进入外部收银台当下看到的实付账单、有效期以及并发规则作最后拍板。若日后偶遇价格显著更迭，也欢迎顺手投递勘误协助更新。
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tz-mt-md tz-mb-sm" aria-label="争议留痕与账单复核要点">
+        <article class="tz-panel">
+          <h2>十一、付款留痕与售后沟通的三条实务准则</h2>
+          <div class="tz-prose">
+            <p>
+              在线订阅消费偶遇“钱已扣、套餐未到账”或“流量统计突增异常”并非罕见。要想在工单里高效拿回满意结果，全靠付款前后的留痕习惯：
+            </p>
+            <ul>
+              <li><strong>留存订单快照与支付回执：</strong>每笔交易成功后把含有订单号、商品全称、扣款币种及时间戳的回执页截存至私人目录。切记不要只靠第三方聊天框里的零散截图，清晰完整的凭据能省去反复核验身份的拉扯。</li>
+              <li><strong>记录变更前后的余量刻度：</strong>假如刚刷新周期便怀疑后台计数有误，先截下当期剩余流量与重置日期，再观察二十四小时内的本地设备总耗流曲线，拿对比数据发言远比空口抱怨更有说服力。</li>
+              <li><strong>表述诉求直奔事实与期望：</strong>提交客服工单时采用“问题发生时间＋已做过的本地自检＋希望对方执行的动作（补单/重算/核销）”三段式写法，礼貌精炼且重点突出，往往最容易获得技术值班人员优先排查。</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="tz-mt-md" aria-label="下单核验清单与深入工具">
+        <div class="tz-kv-grid tz-two-col">
+          <article class="tz-panel">
+            <h2>付款前值得逐条过目的五项核验</h2>
+            <div class="tz-prose">
+              <ol>
+                <li><strong>核查周期与自动续费开关：</strong>确认账单没有暗中勾选定期代扣，留意首单特价与后续续期常态价之间的落差。</li>
+                <li><strong>问清重置纪念日锚点：</strong>辨别自然月首日清零还是按购入日满三十天循环，避免月末下单一周就遭遇结算刷新。</li>
+                <li><strong>审视并发终端与速率约定：</strong>高流量并不等价于不限设备数，多机家庭或团队环境应提前查阅对方公开说明。</li>
+                <li><strong>目视确认抵扣代码生效：</strong>粘贴代码后必须看见右侧应付金额确实减少再付款，勿在数字静止时匆忙提交。</li>
+                <li><strong>坚守可回滚的小额起步法：</strong>尚未在本地宽带与常用手机实跑满意之前，先拿低门槛月租验证始终是理性底线。</li>
+              </ol>
+            </div>
+          </article>
+          <article class="tz-panel">
+            <h2>如何联动站内其余模块快速拍板</h2>
+            <div class="tz-prose">
+              <p>
+                本页长表帮您建立全局价格坐标，想更快收敛目标名单，建议顺着三步走：
+              </p>
+              <p>
+                第一步，打开 <a class="tz-link-inline" href="/tools/cost-calculator/">单 GB 成本精算器</a>，输入每月预计消耗与预算顶盖，在本地浏览器自动过滤配额不足项并按单位开销排序。
+              </p>
+              <p>
+                第二步，挑出最顺眼的两到三家，移步 <a class="tz-link-inline" href="/tools/compare/">服务商横向比对</a>，同屏审视协议组合、传输口径、阶梯跨度与备忘代码，淘汰与旧设备不合拍的选项。
+              </p>
+              <p>
+                第三步，点开品牌独立档案细读边界提醒与专属十问；完整的计算公式、共享池口径与席位声明统一收于 <a class="tz-link-inline" href="/methodology/">评测口径</a>。
+              </p>
+              <p>
+                提醒：文内数据系公开快照归档，运营方会按自身节奏变动活动价、配额或档位存续，实际应付额与履约细则一律以跳转外部收银台当时所见为准。
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

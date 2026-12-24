@@ -1,0 +1,99 @@
+[
+  { "id": "huanqiuti-01", "brandSlug": "huanqiuti", "name": "环球学生套餐", "billingCycle": "annual", "originalPriceCny": 96, "trafficGb": 60, "quotaPeriod": "monthly_reset", "note": "按月重置 60GB，全年合计 720GB" },
+  { "id": "huanqiuti-02", "brandSlug": "huanqiuti", "name": "环球轻享", "billingCycle": "monthly", "originalPriceCny": 19, "trafficGb": 110, "quotaPeriod": "monthly" },
+  { "id": "huanqiuti-03", "brandSlug": "huanqiuti", "name": "环球畅游", "billingCycle": "monthly", "originalPriceCny": 39, "trafficGb": 280, "quotaPeriod": "monthly" },
+  { "id": "huanqiuti-04", "brandSlug": "huanqiuti", "name": "环球进阶", "billingCycle": "monthly", "originalPriceCny": 52, "trafficGb": 420, "quotaPeriod": "monthly" },
+  { "id": "huanqiuti-05", "brandSlug": "huanqiuti", "name": "环球尊享", "billingCycle": "monthly", "originalPriceCny": 69, "trafficGb": 600, "quotaPeriod": "monthly" },
+  { "id": "huanqiuti-06", "brandSlug": "huanqiuti", "name": "环球极客", "billingCycle": "monthly", "originalPriceCny": 128, "trafficGb": 1200, "quotaPeriod": "monthly" },
+  { "id": "huanqiuti-07", "brandSlug": "huanqiuti", "name": "环球备用包", "billingCycle": "onetime", "originalPriceCny": 39, "trafficGb": 30, "quotaPeriod": "onetime" },
+  { "id": "huanqiuti-08", "brandSlug": "huanqiuti", "name": "环球随行包", "billingCycle": "onetime", "originalPriceCny": 99, "trafficGb": 80, "quotaPeriod": "onetime" },
+  { "id": "huanqiuti-09", "brandSlug": "huanqiuti", "name": "环球灵活包", "billingCycle": "onetime", "originalPriceCny": 299, "trafficGb": 400, "quotaPeriod": "onetime" },
+  { "id": "huanqiuti-10", "brandSlug": "huanqiuti", "name": "环球海量包", "billingCycle": "onetime", "originalPriceCny": 688, "trafficGb": 1000, "quotaPeriod": "onetime" },
+
+  { "id": "dalaoyun-01", "brandSlug": "dalaoyun", "name": "年付活动包 60GB/月", "billingCycle": "annual", "originalPriceCny": 96, "trafficGb": 60, "quotaPeriod": "monthly" },
+  { "id": "dalaoyun-02", "brandSlug": "dalaoyun", "name": "月付 100GB", "billingCycle": "monthly", "originalPriceCny": 19.99, "trafficGb": 100, "quotaPeriod": "monthly" },
+  { "id": "dalaoyun-03", "brandSlug": "dalaoyun", "name": "进阶 150GB", "billingCycle": "monthly", "originalPriceCny": 25, "trafficGb": 150, "quotaPeriod": "monthly" },
+  { "id": "dalaoyun-04", "brandSlug": "dalaoyun", "name": "凌云·基础版 300GB", "billingCycle": "monthly", "originalPriceCny": 43, "trafficGb": 300, "quotaPeriod": "monthly" },
+  { "id": "dalaoyun-05", "brandSlug": "dalaoyun", "name": "御云·高级版 600GB", "billingCycle": "monthly", "originalPriceCny": 73, "trafficGb": 600, "quotaPeriod": "monthly" },
+  { "id": "dalaoyun-06", "brandSlug": "dalaoyun", "name": "闲云·随心包 78GB", "billingCycle": "onetime", "originalPriceCny": 99, "trafficGb": 78, "quotaPeriod": "onetime" },
+  { "id": "dalaoyun-07", "brandSlug": "dalaoyun", "name": "悠云·长享包 160GB", "billingCycle": "onetime", "originalPriceCny": 199, "trafficGb": 160, "quotaPeriod": "onetime" },
+
+  { "id": "yunjixiexian-01", "brandSlug": "yunjixiexian", "name": "月付 150GB", "billingCycle": "monthly", "originalPriceCny": 22, "trafficGb": 150, "quotaPeriod": "monthly" },
+  { "id": "yunjixiexian-02", "brandSlug": "yunjixiexian", "name": "年付特惠 60GB/月", "billingCycle": "annual", "originalPriceCny": 96, "trafficGb": 60, "quotaPeriod": "monthly" },
+
+  { "id": "liulianyun-01", "brandSlug": "liulianyun", "name": "榴莲包·年付特惠版 60GB/月", "billingCycle": "annual", "originalPriceCny": 96, "trafficGb": 60, "quotaPeriod": "monthly" },
+  { "id": "liulianyun-02", "brandSlug": "liulianyun", "name": "轻享包 140GB", "billingCycle": "monthly", "originalPriceCny": 24, "trafficGb": 140, "quotaPeriod": "monthly" },
+  { "id": "liulianyun-03", "brandSlug": "liulianyun", "name": "畅享包 260GB", "billingCycle": "monthly", "originalPriceCny": 40, "trafficGb": 260, "quotaPeriod": "monthly" },
+  { "id": "liulianyun-04", "brandSlug": "liulianyun", "name": "尊享包 420GB", "billingCycle": "monthly", "originalPriceCny": 60, "trafficGb": 420, "quotaPeriod": "monthly" },
+  { "id": "liulianyun-05", "brandSlug": "liulianyun", "name": "榴莲王 750GB", "billingCycle": "monthly", "originalPriceCny": 100, "trafficGb": 750, "quotaPeriod": "monthly" },
+
+  { "id": "shandianshu-01", "brandSlug": "shandianshu", "name": "限时钜惠小包 60GB/月", "billingCycle": "annual", "originalPriceCny": 96, "trafficGb": 60, "quotaPeriod": "monthly" },
+  { "id": "shandianshu-02", "brandSlug": "shandianshu", "name": "闪电鼠·轻快版 120GB", "billingCycle": "monthly", "originalPriceCny": 22, "trafficGb": 120, "quotaPeriod": "monthly" },
+  { "id": "shandianshu-03", "brandSlug": "shandianshu", "name": "闪电鼠·疾速版 250GB", "billingCycle": "monthly", "originalPriceCny": 40, "trafficGb": 250, "quotaPeriod": "monthly" },
+  { "id": "shandianshu-04", "brandSlug": "shandianshu", "name": "闪电鼠·雷霆版 500GB", "billingCycle": "monthly", "originalPriceCny": 70, "trafficGb": 500, "quotaPeriod": "monthly" },
+
+  { "id": "shenxingjiasu-01", "brandSlug": "shenxingjiasu", "name": "神行·年付特惠版 60GB/月", "billingCycle": "annual", "originalPriceCny": 96, "trafficGb": 60, "quotaPeriod": "monthly" },
+  { "id": "shenxingjiasu-02", "brandSlug": "shenxingjiasu", "name": "神行·尝鲜包 120GB", "billingCycle": "monthly", "originalPriceCny": 23, "trafficGb": 120, "quotaPeriod": "monthly" },
+  { "id": "shenxingjiasu-03", "brandSlug": "shenxingjiasu", "name": "神行·基础包 260GB", "billingCycle": "monthly", "originalPriceCny": 40, "trafficGb": 260, "quotaPeriod": "monthly" },
+  { "id": "shenxingjiasu-04", "brandSlug": "shenxingjiasu", "name": "神行·尊享包 520GB", "billingCycle": "monthly", "originalPriceCny": 72, "trafficGb": 520, "quotaPeriod": "monthly" },
+
+  { "id": "shanyue-01", "brandSlug": "shanyue", "name": "微光 Mini 5GB", "billingCycle": "monthly", "originalPriceCny": 8, "trafficGb": 5, "quotaPeriod": "monthly" },
+  { "id": "shanyue-02", "brandSlug": "shanyue", "name": "闪动 Flicker 150GB", "billingCycle": "monthly", "originalPriceCny": 24, "trafficGb": 150, "quotaPeriod": "monthly" },
+  { "id": "shanyue-03", "brandSlug": "shanyue", "name": "飞跃 Leap 300GB", "billingCycle": "monthly", "originalPriceCny": 44, "trafficGb": 300, "quotaPeriod": "monthly" },
+  { "id": "shanyue-04", "brandSlug": "shanyue", "name": "瞬移 Teleport 600GB", "billingCycle": "monthly", "originalPriceCny": 84, "trafficGb": 600, "quotaPeriod": "monthly" },
+  { "id": "shanyue-05", "brandSlug": "shanyue", "name": "跃迁 Warp 1TB（全年总量）", "billingCycle": "custom_annual", "originalPriceCny": 134, "trafficGb": 1024, "quotaPeriod": "annual_total", "note": "全年共用 1024GB，不按月清零" },
+  { "id": "shanyue-06", "brandSlug": "shanyue", "name": "闪跃年付版 60GB/月", "billingCycle": "annual", "originalPriceCny": 96, "trafficGb": 60, "quotaPeriod": "monthly" },
+
+  { "id": "jilianyun-01", "brandSlug": "jilianyun", "name": "轻量月付 60GB", "billingCycle": "monthly", "originalPriceCny": 9.9, "trafficGb": 60, "quotaPeriod": "monthly" },
+  { "id": "jilianyun-02", "brandSlug": "jilianyun", "name": "标准月付 100GB", "billingCycle": "monthly", "originalPriceCny": 18, "trafficGb": 100, "quotaPeriod": "monthly" },
+  { "id": "jilianyun-03", "brandSlug": "jilianyun", "name": "进阶 200GB", "billingCycle": "monthly", "originalPriceCny": 30.5, "trafficGb": 200, "quotaPeriod": "monthly" },
+
+  { "id": "guangsuyun-01", "brandSlug": "guangsuyun", "name": "入门月付 100GB", "billingCycle": "monthly", "originalPriceCny": 18, "trafficGb": 100, "quotaPeriod": "monthly" },
+  { "id": "guangsuyun-02", "brandSlug": "guangsuyun", "name": "进阶月付 200GB", "billingCycle": "monthly", "originalPriceCny": 28, "trafficGb": 200, "quotaPeriod": "monthly" },
+  { "id": "guangsuyun-03", "brandSlug": "guangsuyun", "name": "年付特惠 60GB/月", "billingCycle": "annual", "originalPriceCny": 96, "trafficGb": 60, "quotaPeriod": "monthly" },
+
+  { "id": "guangnianti-01", "brandSlug": "guangnianti", "name": "入门月付 110GB", "billingCycle": "monthly", "originalPriceCny": 18, "trafficGb": 110, "quotaPeriod": "monthly" },
+  { "id": "guangnianti-02", "brandSlug": "guangnianti", "name": "晋级 220GB", "billingCycle": "monthly", "originalPriceCny": 34, "trafficGb": 220, "quotaPeriod": "monthly" },
+  { "id": "guangnianti-03", "brandSlug": "guangnianti", "name": "年付 50GB/月", "billingCycle": "annual", "originalPriceCny": 89, "trafficGb": 50, "quotaPeriod": "monthly" },
+
+  { "id": "tiziyun-01", "brandSlug": "tiziyun", "name": "月付 125GB", "billingCycle": "monthly", "originalPriceCny": 25, "trafficGb": 125, "quotaPeriod": "monthly" },
+  { "id": "tiziyun-02", "brandSlug": "tiziyun", "name": "中阶 350GB", "billingCycle": "monthly", "originalPriceCny": 60, "trafficGb": 350, "quotaPeriod": "monthly" },
+  { "id": "tiziyun-03", "brandSlug": "tiziyun", "name": "年付保活 60GB/月", "billingCycle": "annual", "originalPriceCny": 89, "trafficGb": 60, "quotaPeriod": "monthly" },
+  { "id": "tiziyun-04", "brandSlug": "tiziyun", "name": "一次性不限时流量包 120GB", "billingCycle": "onetime", "originalPriceCny": 169, "trafficGb": 120, "quotaPeriod": "onetime" },
+
+  { "id": "kexinyun-01", "brandSlug": "kexinyun", "name": "基础版 150GB", "billingCycle": "monthly", "originalPriceCny": 25, "trafficGb": 150, "quotaPeriod": "monthly" },
+  { "id": "kexinyun-02", "brandSlug": "kexinyun", "name": "年费礼包 60GB/月", "billingCycle": "annual", "originalPriceCny": 96, "trafficGb": 60, "quotaPeriod": "monthly" },
+
+  { "id": "langwang-01", "brandSlug": "langwang", "name": "月付 150GB", "billingCycle": "monthly", "originalPriceCny": 30, "trafficGb": 150, "quotaPeriod": "monthly" },
+  { "id": "langwang-02", "brandSlug": "langwang", "name": "进阶 400GB", "billingCycle": "monthly", "originalPriceCny": 70, "trafficGb": 400, "quotaPeriod": "monthly" },
+  { "id": "langwang-03", "brandSlug": "langwang", "name": "年付标准 80GB/月", "billingCycle": "annual", "originalPriceCny": 119, "trafficGb": 80, "quotaPeriod": "monthly" },
+  { "id": "langwang-04", "brandSlug": "langwang", "name": "一次性不限时流量包 180GB", "billingCycle": "onetime", "originalPriceCny": 239, "trafficGb": 180, "quotaPeriod": "onetime" },
+
+  { "id": "muguangjiasu-01", "brandSlug": "muguangjiasu", "name": "月付 120GB", "billingCycle": "monthly", "originalPriceCny": 20, "trafficGb": 120, "quotaPeriod": "monthly" },
+  { "id": "muguangjiasu-02", "brandSlug": "muguangjiasu", "name": "标准 300GB", "billingCycle": "monthly", "originalPriceCny": 40, "trafficGb": 300, "quotaPeriod": "monthly" },
+  { "id": "muguangjiasu-03", "brandSlug": "muguangjiasu", "name": "年付轻量 70GB/年（全年总量）", "billingCycle": "custom_annual", "originalPriceCny": 109, "trafficGb": 70, "quotaPeriod": "annual_total", "note": "全年共用 70GB，非按月重置" },
+  { "id": "muguangjiasu-04", "brandSlug": "muguangjiasu", "name": "一次性不限时流量包 150GB", "billingCycle": "onetime", "originalPriceCny": 219, "trafficGb": 150, "quotaPeriod": "onetime" },
+
+  { "id": "kuaili-01", "brandSlug": "kuaili", "name": "年付 30~50GB/月", "billingCycle": "annual", "originalPriceCny": 120, "trafficGb": 30, "quotaPeriod": "monthly", "note": "30–50GB/月按30GB下限折算" },
+
+  { "id": "bianyuanjiedian-01", "brandSlug": "bianyuanjiedian", "name": "标准 120GB", "billingCycle": "monthly", "originalPriceCny": 22, "trafficGb": 120, "quotaPeriod": "monthly" },
+  { "id": "bianyuanjiedian-02", "brandSlug": "bianyuanjiedian", "name": "年付 45GB/月", "billingCycle": "annual", "originalPriceCny": 98, "trafficGb": 45, "quotaPeriod": "monthly" },
+
+  { "id": "feiv-01", "brandSlug": "feiv", "name": "月付 150GB", "billingCycle": "monthly", "originalPriceCny": 25, "trafficGb": 150, "quotaPeriod": "monthly" },
+  { "id": "feiv-02", "brandSlug": "feiv", "name": "进阶 380GB", "billingCycle": "monthly", "originalPriceCny": 50, "trafficGb": 380, "quotaPeriod": "monthly" },
+  { "id": "feiv-03", "brandSlug": "feiv", "name": "高端 800GB", "billingCycle": "monthly", "originalPriceCny": 110, "trafficGb": 800, "quotaPeriod": "monthly" },
+  { "id": "feiv-04", "brandSlug": "feiv", "name": "一次性不限时流量包 130GB", "billingCycle": "onetime", "originalPriceCny": 189, "trafficGb": 130, "quotaPeriod": "onetime" },
+
+  { "id": "sujie-01", "brandSlug": "sujie", "name": "极速版 150GB", "billingCycle": "monthly", "originalPriceCny": 25, "trafficGb": 150, "quotaPeriod": "monthly" },
+  { "id": "sujie-02", "brandSlug": "sujie", "name": "年付 70GB/月", "billingCycle": "annual", "originalPriceCny": 90, "trafficGb": 70, "quotaPeriod": "monthly" },
+
+  { "id": "yinxingren-01", "brandSlug": "yinxingren", "name": "月付 144GB", "billingCycle": "monthly", "originalPriceCny": 24, "trafficGb": 144, "quotaPeriod": "monthly" },
+  { "id": "yinxingren-02", "brandSlug": "yinxingren", "name": "黄金 360GB", "billingCycle": "monthly", "originalPriceCny": 48, "trafficGb": 360, "quotaPeriod": "monthly" },
+  { "id": "yinxingren-03", "brandSlug": "yinxingren", "name": "年付轻量 80GB/月", "billingCycle": "annual", "originalPriceCny": 109, "trafficGb": 80, "quotaPeriod": "monthly" },
+  { "id": "yinxingren-04", "brandSlug": "yinxingren", "name": "一次性不限时流量包 160GB", "billingCycle": "onetime", "originalPriceCny": 229, "trafficGb": 160, "quotaPeriod": "onetime" },
+
+  { "id": "lingdongyun-01", "brandSlug": "lingdongyun", "name": "月付 100GB", "billingCycle": "monthly", "originalPriceCny": 20, "trafficGb": 100, "quotaPeriod": "monthly" },
+  { "id": "lingdongyun-02", "brandSlug": "lingdongyun", "name": "进阶 300GB", "billingCycle": "monthly", "originalPriceCny": 50, "trafficGb": 300, "quotaPeriod": "monthly" },
+  { "id": "lingdongyun-03", "brandSlug": "lingdongyun", "name": "年付 70GB/年（全年总量）", "billingCycle": "custom_annual", "originalPriceCny": 99, "trafficGb": 70, "quotaPeriod": "annual_total", "note": "全年共用 70GB，非按月重置" },
+  { "id": "lingdongyun-04", "brandSlug": "lingdongyun", "name": "一次性不限时流量包 150GB", "billingCycle": "onetime", "originalPriceCny": 199, "trafficGb": 150, "quotaPeriod": "onetime" }
+]

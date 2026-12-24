@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '使用条款', href: '/terms/' },
+  ]),
+];
+---
+<BaseLayout
+  title="使用条款与免责声明 — 参考边界与独立责任 | 2027梯子测评"
+  description="阅读2027梯子测评关于公开整理资料的参考性质、外部订阅关系独立性、合理合规使用及条款修订机制的完整说明。"
+  canonicalPath="/terms/"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>使用条款</span>
+      </nav>
+      <h1>使用条款与免责声明</h1>
+      <p class="tz-lead">访问本站并参考台账中的资费、参数与问答前，请先了解以下使用边界与责任划分。</p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container tz-prose-wrap">
+      <div class="tz-prose">
+        <h2>一、信息参考属性</h2>
+        <p>2027梯子测评呈现的全部品牌摘要、套餐快照、换算公式、协议介绍及常见问题，均以整理公开信息与协助访客理性比较为目的。这些文字与表格不构成对任何产品的性能背书、稳定性承诺、投资建议或法律意见，也不保证每一项记录均能在您打开服务商页面的一刻保持完全同步。</p>
+
+        <h2>二、独立契约与风险自担</h2>
+        <p>当您点击出站入口、注册账户或支付费用时，实际订立服务契约的双方仅为您本人与对应运营商。包括线路连通质量、高峰期吞吐表现、流媒体或人工智能平台访问变化、账单扣款争议、隐私政策执行以及突然停服等情形，均由相关运营商自行负责；本站不对外部站点的连续性、安全性或售后处理结果承担担保责任。</p>
+
+        <h2>三、合理使用与知识产权</h2>
+        <p>本站原创撰写的排版文案、品牌剖析与常见问题欢迎个人阅读与合理引述，但不得以抓取镜像、批量搬运或隐去来源的方式用于商业竞争或冒充本站发布内容。涉及各服务商自身的名称、商标、套餐标题与优惠代码，其权利仍归原权利主体所有。</p>
+
+        <h2>四、守法合规与条款修订</h2>
+        <p>访客在使用网络工具与跨境服务期间，应自行遵循所在地区现行法律法规及所访问平台的合规准则，审慎控制个人敏感信息的传输范围。伴随站点结构调整或规则更新，本站保留在不事先逐一通知的情况下修订本页条款的权利，变更内容自公布之日起生效。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

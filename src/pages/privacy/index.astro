@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '隐私政策', href: '/privacy/' },
+  ]),
+];
+---
+<BaseLayout
+  title="隐私政策 — 纯静态架构与本地运算说明 | 2027梯子测评"
+  description="说明2027梯子测评如何在无账户、无后端表单收集的纯静态架构下保护访客隐私，以及本地搜索与外链跳转的数据边界。"
+  canonicalPath="/privacy/"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>隐私政策</span>
+      </nav>
+      <h1>隐私政策</h1>
+      <p class="tz-lead">本站采取纯静态内容发布方式运行，核心查阅与测算流程无需登录、亦不要求提交任何身份资料。</p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container tz-prose-wrap">
+      <div class="tz-prose">
+        <h2>一、无账户与零表单收集原则</h2>
+        <p>在 2027梯子测评浏览榜单、检索品牌档案、展开问答列表或阅读口径说明时，页面不会弹出注册门槛，也不设有采集姓名、手机号码、电子邮箱、家庭住址或支付卡号的表单模块。我们不建立访客画像数据库，也不向任何广告联盟出售可识别个人身份的追踪档案。</p>
+
+        <h2>二、本地浏览器端工具运行机制</h2>
+        <p>站内的全文搜索索引以及两项实用交互工具——横向并排对比与单 GB 成本精算器——全部依靠浏览器端本地脚本与预编译静态数据完成计算。您输入的月均流量数值、预算上限、搜索关键词或勾选的对比品牌仅保存在当前标签页内存中，刷新即重置，不会回传至远程服务器进行长期留存。</p>
+
+        <h2>三、基础托管访问日志</h2>
+        <p>静态网页文件由托管基础设施负责分发。出于抵御异常流量、排查故障与保障传输安全之目的，服务器边缘节点通常会在有限周期内记录标准的网络请求元数据（例如请求时间戳、响应状态码、浏览器类型及来源网络地址）。此类日志仅作运维防护用途，与具体自然人身份无绑定关系。</p>
+
+        <h2>四、外链跳转后的规则切换</h2>
+        <p>当您主动点击本站内的服务商注册入口或即时通讯联络链接离开本站域名后，后续浏览与数据填写行为将完全受目标平台各自隐私条款约束。建议您在第三方站点注册前，独立评估对方的日志政策、邮件验证要求及付款隐私保护机制。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

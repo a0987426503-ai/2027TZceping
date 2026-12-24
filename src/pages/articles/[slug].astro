@@ -1,0 +1,737 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { brands, getPlansByBrand, getLowestPlanSummary, plans } from '../../data';
+import { publishedArticles, getArticleCoreBodyHanzi, type ArticleEntry } from '../../data/articles';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return publishedArticles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: ArticleEntry;
+}
+
+const { article } = Astro.props;
+
+const brandMap = Object.fromEntries(brands.map((b) => [b.slug, b]));
+const relatedBrandCards = article.relatedBrands
+  .map((slug) => brandMap[slug])
+  .filter((b): b is (typeof brands)[number] => Boolean(b))
+  .map((b) => ({
+    brand: b,
+    planCount: getPlansByBrand(b.slug).length,
+    lowest: getLowestPlanSummary(b.slug, plans),
+  }));
+
+const siblingArticles = publishedArticles
+  .filter((a) => a.slug !== article.slug)
+  .sort((a, b) => {
+    const aSame = a.relatedBrands.some((s) => article.relatedBrands.includes(s)) ? 1 : 0;
+    const bSame = b.relatedBrands.some((s) => article.relatedBrands.includes(s)) ? 1 : 0;
+    if (aSame !== bSame) return bSame - aSame;
+    return a.id.localeCompare(b.id);
+  })
+  .slice(0, 3);
+
+const bodyHanzi = getArticleCoreBodyHanzi(article);
+const articlePath = `/articles/${article.slug}/`;
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '文章总目录', href: '/articles/' },
+    { name: article.title, href: articlePath },
+  ]),
+  buildArticleSchema({
+    title: article.title,
+    description: article.description,
+    path: articlePath,
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt,
+  }),
+  buildFaqSchema(article.faqs),
+];
+
+const cleanHeading = (h: string) => h.replace(/^[一二三四五六七八九十]+、\s*/, '');
+const tocItems = [
+  ...article.sections.map((s) => ({ id: s.id, label: cleanHeading(s.heading) })),
+  { id: 'article-faq', label: '常见问题（10 条）' },
+];
+const showTypeChip = article.articleType && article.articleType !== article.cluster;
+---
+<BaseLayout
+  title={article.seoTitle}
+  description={article.description}
+  canonicalPath={articlePath}
+  ogType="article"
+  schemas={schemas}
+>
+  <article class="tz-monograph-article">
+    <header class="tz-art-header">
+      <div class="tz-container">
+        <nav class="tz-breadcrumb" aria-label="面包屑">
+          <a href="/">首页</a><span>/</span><a href="/articles/">文章总目录</a><span>/</span><span>{article.cluster}</span>
+        </nav>
+
+        <div class="tz-art-head-grid">
+          <div class="tz-art-head-main">
+            <p class="tz-art-kicker">
+              <span class="tz-art-cluster">{article.cluster}</span>
+              {showTypeChip && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{article.articleType}</span>
+                </>
+              )}
+            </p>
+            <h1>{article.title}</h1>
+            <p class="tz-art-lead">{article.lead}</p>
+          </div>
+
+          <aside class="tz-art-folio" aria-label="资料摘要">
+            <dl class="tz-art-meta-dl">
+              <div>
+                <dt>发布日期</dt>
+                <dd>{article.publishedAt}</dd>
+              </div>
+              <div>
+                <dt>资料核验</dt>
+                <dd>{article.verifiedAt}</dd>
+              </div>
+              <div>
+                <dt>预计阅读</dt>
+                <dd class="tz-art-reading">{article.readingMinutes} 分钟 · {bodyHanzi} 字</dd>
+              </div>
+              <div>
+                <dt>配套问答</dt>
+                <dd>{article.faqs.length} 条独立解答</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    <div class="tz-container tz-art-shell">
+      <aside class="tz-art-rail" aria-label="文章目录">
+        <nav class="tz-art-toc-desktop">
+          <p class="tz-art-rail-title">正文提纲</p>
+          <ol>
+            {tocItems.map((item, idx) => (
+              <li>
+                <a href={`#${item.id}`}>
+                  <span class="tz-art-toc-no">{String(idx + 1).padStart(2, '0')}</span>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <details class="tz-art-toc-mobile">
+          <summary>展开正文提纲（{tocItems.length} 节）</summary>
+          <ol>
+            {tocItems.map((item, idx) => (
+              <li>
+                <a href={`#${item.id}`}>
+                  <span class="tz-art-toc-no">{String(idx + 1).padStart(2, '0')}</span>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      </aside>
+
+      <div class="tz-art-content">
+        {article.sections.map((section, idx) => (
+          <section class="tz-art-section" id={section.id}>
+            <div class="tz-art-sec-head">
+              <span class="tz-art-sec-no">{String(idx + 1).padStart(2, '0')}</span>
+              <h2>{cleanHeading(section.heading)}</h2>
+            </div>
+
+            <div class="tz-art-prose">
+              {section.paragraphs.map((para) => (
+                <p>{para}</p>
+              ))}
+
+              {section.bullets && section.bullets.length > 0 && (
+                <ul class="tz-art-list">
+                  {section.bullets.map((b) => (
+                    <li>{b}</li>
+                  ))}
+                </ul>
+              )}
+
+              {section.ordered && section.ordered.length > 0 && (
+                <ol class="tz-art-list tz-art-olist">
+                  {section.ordered.map((o) => (
+                    <li>{o}</li>
+                  ))}
+                </ol>
+              )}
+            </div>
+
+            {section.callout && (
+              <aside class="tz-art-callout">
+                <h3>{section.callout.title}</h3>
+                <p>{section.callout.text}</p>
+              </aside>
+            )}
+
+            {section.table && (
+              <figure class="tz-art-figure">
+                {section.table.caption && <figcaption>{section.table.caption}</figcaption>}
+                <div class="tz-table-scroll">
+                  <table class="tz-ledger-table tz-art-table">
+                    <thead>
+                      <tr>
+                        {section.table.headers.map((h) => (
+                          <th scope="col">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {section.table.rows.map((row) => (
+                        <tr>
+                          {row.map((cell, ci) => (
+                            <td class={ci === 0 ? 'tz-art-td-lead' : 'tz-cell-wrap'}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </figure>
+            )}
+          </section>
+        ))}
+
+        {relatedBrandCards.length > 0 && (
+          <section class="tz-art-related-brands" aria-label="文中涉及的服务商档案">
+            <h2>文中涉及的服务商公开档案</h2>
+            <p class="tz-art-note">以下链接跳转站内独立归档页；仅环球梯按合作系数列出八折参考估算，其余品牌均为公开原价。</p>
+            <div class="tz-art-brand-strip">
+              {relatedBrandCards.map(({ brand, planCount, lowest }) => (
+                <a class="tz-art-brand-tile" href={`/providers/${brand.slug}/`}>
+                  <div class="tz-art-tile-top">
+                    <span class="tz-art-tile-rank">#{String(brand.rank).padStart(2, '0')}</span>
+                    <strong>{brand.name}</strong>
+                  </div>
+                  <p class="tz-art-tile-meta">{brand.lineType} · {brand.protocol}</p>
+                  <p class="tz-art-tile-price">{lowest.primary} · {planCount} 档</p>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section class="tz-art-sources" aria-label="资料依据与核验边界">
+          <h2>资料依据与说明</h2>
+          <ul>
+            {article.factSources.map((src) => (
+              <li>
+                <strong>{src.claim}：</strong>
+                {src.url ? (
+                  <a href={src.url} target="_blank" rel="noopener noreferrer">{src.source}</a>
+                ) : (
+                  <span>{src.source}</span>
+                )}
+                <span class="tz-art-src-date">（核验于 {src.verifiedAt}）</span>
+              </li>
+            ))}
+          </ul>
+          <p class="tz-art-boundary">
+            本文内容基于截至 {article.verifiedAt} 的公开协议规范、软件官方文档与站内归档价目整理，不含虚构跑分、延迟毫秒数或全天候解锁承诺；实际应付金额、周期规则与可用性以对应服务商收银台及您的本地网络环境为准。
+          </p>
+        </section>
+
+        <section class="tz-art-faq-block" id="article-faq" aria-label="常见问题解答">
+          <div class="tz-art-sec-head">
+            <span class="tz-art-sec-no">QA</span>
+            <h2>本文常见问题（10 条独立解答）</h2>
+          </div>
+          <FaqAccordion items={article.faqs} idPrefix={article.id.toLowerCase()} brandNameMap={Object.fromEntries(brands.map((b) => [b.slug, b.name]))} />
+        </section>
+
+        <nav class="tz-art-further" aria-label="站内延伸阅读">
+          <div class="tz-art-further-col">
+            <h2>相关工具与台账</h2>
+            <ul>
+              {article.relatedLinks.map((lnk) => (
+                <li><a href={lnk.href}>{lnk.label} →</a></li>
+              ))}
+            </ul>
+          </div>
+          <div class="tz-art-further-col">
+            <h2>继续阅读其他指南</h2>
+            <ul>
+              {siblingArticles.map((sa) => (
+                <li><a href={`/articles/${sa.slug}/`}>{sa.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .tz-monograph-article {
+    min-width: 0;
+  }
+
+  .tz-art-header {
+    background-color: var(--tz-sheet);
+    border-bottom: 2px solid var(--tz-ink);
+    padding-block: clamp(1.4rem, 3vw, 2.3rem);
+    min-width: 0;
+  }
+
+  .tz-art-head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    margin-top: 0.75rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .tz-art-head-grid {
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 2rem;
+    }
+  }
+
+  .tz-art-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--tz-magenta);
+    margin: 0 0 0.55rem;
+  }
+
+  .tz-art-cluster {
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--tz-magenta-rule);
+    background-color: var(--tz-magenta-wash);
+    border-radius: var(--tz-radius);
+  }
+
+  .tz-art-head-main h1 {
+    font-size: clamp(1.45rem, 2.5vw, 2.15rem);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.85rem;
+    text-wrap: balance;
+  }
+
+  .tz-art-lead {
+    font-size: 0.98rem;
+    line-height: 1.72;
+    color: var(--tz-muted);
+    max-width: 66ch;
+    overflow-wrap: anywhere;
+  }
+
+  .tz-art-folio {
+    background-color: var(--tz-paper);
+    border: var(--tz-border);
+    border-top: 2px solid var(--tz-cobalt);
+    border-radius: var(--tz-radius);
+    padding: 0.9rem 1rem;
+    min-width: 0;
+  }
+
+  .tz-art-meta-dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem 0.8rem;
+    margin: 0;
+  }
+
+  @media (min-width: 960px) {
+    .tz-art-meta-dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.55rem;
+    }
+  }
+
+  .tz-art-meta-dl div {
+    border-bottom: 1px solid var(--tz-rule);
+    padding-bottom: 0.42rem;
+    min-width: 0;
+  }
+
+  .tz-art-meta-dl div:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .tz-art-meta-dl dt {
+    font-size: 0.72rem;
+    color: var(--tz-muted);
+    margin-bottom: 0.1rem;
+  }
+
+  .tz-art-meta-dl dd {
+    margin: 0;
+    font-family: var(--tz-font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--tz-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .tz-art-reading {
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+
+  .tz-art-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .tz-art-shell {
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 2.25rem;
+    }
+  }
+
+  .tz-art-rail {
+    min-width: 0;
+  }
+
+  .tz-art-toc-desktop {
+    display: none;
+  }
+
+  .tz-art-toc-mobile {
+    background-color: var(--tz-sheet);
+    border: var(--tz-border);
+    border-left: 3px solid var(--tz-cobalt);
+    border-radius: var(--tz-radius);
+    padding: 0.7rem 0.9rem;
+  }
+
+  .tz-art-toc-mobile summary {
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--tz-ink);
+    list-style: none;
+  }
+
+  .tz-art-toc-mobile ol,
+  .tz-art-toc-desktop ol {
+    margin: 0.65rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .tz-art-toc-mobile a,
+  .tz-art-toc-desktop a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--tz-muted);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .tz-art-toc-mobile a:hover,
+  .tz-art-toc-desktop a:hover {
+    color: var(--tz-cobalt);
+    text-decoration: underline;
+  }
+
+  .tz-art-toc-no {
+    font-family: var(--tz-font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--tz-magenta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 1024px) {
+    .tz-art-toc-mobile {
+      display: none;
+    }
+
+    .tz-art-toc-desktop {
+      display: block;
+      position: sticky;
+      top: calc(var(--tz-header-h, 64px) + 1.25rem);
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--tz-rule-strong);
+    }
+
+    .tz-art-rail-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--tz-ink);
+      margin: 0 0 0.5rem;
+    }
+  }
+
+  .tz-art-content {
+    min-width: 0;
+    max-width: 74ch;
+  }
+
+  .tz-art-section {
+    padding-bottom: 1.75rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--tz-rule);
+    scroll-margin-top: 5rem;
+    min-width: 0;
+  }
+
+  .tz-art-sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .tz-art-sec-no {
+    font-family: var(--tz-font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--tz-magenta);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--tz-magenta-rule);
+    background-color: var(--tz-magenta-wash);
+    border-radius: var(--tz-radius);
+    flex-shrink: 0;
+  }
+
+  .tz-art-sec-head h2 {
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  .tz-art-prose {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    font-size: 0.97rem;
+    line-height: 1.8;
+    color: var(--tz-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .tz-art-list {
+    margin: 0;
+    padding-left: 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+  }
+
+  .tz-art-callout {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    background-color: var(--tz-wash);
+    border: var(--tz-border);
+    border-left: 3px solid var(--tz-cobalt);
+    border-radius: var(--tz-radius);
+  }
+
+  .tz-art-callout h3 {
+    font-size: 0.92rem;
+    margin: 0 0 0.35rem;
+    color: var(--tz-cobalt);
+  }
+
+  .tz-art-callout p {
+    font-size: 0.9rem;
+    line-height: 1.68;
+    color: var(--tz-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .tz-art-figure {
+    margin: 1.15rem 0 0;
+    min-width: 0;
+  }
+
+  .tz-art-figure figcaption {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--tz-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .tz-art-td-lead {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 560px) {
+    .tz-art-td-lead {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .tz-art-related-brands,
+  .tz-art-sources,
+  .tz-art-faq-block,
+  .tz-art-further {
+    margin-top: 1.75rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--tz-rule-strong);
+    min-width: 0;
+  }
+
+  .tz-art-related-brands h2,
+  .tz-art-sources h2,
+  .tz-art-further h2 {
+    font-size: 1.05rem;
+    margin: 0 0 0.55rem;
+  }
+
+  .tz-art-note {
+    font-size: 0.82rem;
+    color: var(--tz-muted);
+    margin: 0 0 0.75rem;
+    line-height: 1.55;
+  }
+
+  .tz-art-brand-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .tz-art-brand-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding: 0.8rem 0.9rem;
+    background-color: var(--tz-sheet);
+    border: var(--tz-border);
+    border-top: 2px solid var(--tz-cobalt);
+    border-radius: var(--tz-radius);
+    text-decoration: none;
+    color: var(--tz-ink);
+    min-width: 0;
+  }
+
+  .tz-art-brand-tile:hover {
+    border-color: var(--tz-cobalt);
+    background-color: var(--tz-wash);
+  }
+
+  .tz-art-tile-top {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .tz-art-tile-rank {
+    font-family: var(--tz-font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--tz-magenta);
+  }
+
+  .tz-art-tile-meta {
+    font-size: 0.78rem;
+    color: var(--tz-muted);
+  }
+
+  .tz-art-tile-price {
+    font-family: var(--tz-font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--tz-cobalt);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tz-art-sources ul {
+    margin: 0 0 0.75rem;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .tz-art-src-date {
+    font-size: 0.78rem;
+    color: var(--tz-muted);
+  }
+
+  .tz-art-boundary {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--tz-muted);
+    padding: 0.65rem 0.85rem;
+    background-color: var(--tz-paper);
+    border: var(--tz-border);
+    border-radius: var(--tz-radius);
+  }
+
+  .tz-art-faq-block {
+    scroll-margin-top: 5rem;
+  }
+
+  .tz-art-further {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 700px) {
+    .tz-art-further {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .tz-art-further ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .tz-art-further a {
+    color: var(--tz-cobalt);
+    text-decoration: none;
+  }
+
+  .tz-art-further a:hover {
+    text-decoration: underline;
+  }
+</style>

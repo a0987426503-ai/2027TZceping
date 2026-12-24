@@ -1,0 +1,335 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RankingsLedger from '../components/RankingsLedger.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { brands, plans, siteFaqs, brandFaqs, getLowestPlanSummary } from '../data';
+import { SITE } from '../data/navigation';
+import { buildFaqSchema, buildItemListSchema, buildOrganizationSchema, buildWebSiteSchema } from '../lib/seo';
+
+const featuredFaqs = siteFaqs.slice(0, 6);
+const brandNameMap = Object.fromEntries(brands.map((b) => [b.slug, b.name]));
+const totalFaqs = siteFaqs.length + brandFaqs.length;
+
+const monthlyCount = plans.filter((p) => p.billingCycle === 'monthly').length;
+const annualResetCount = plans.filter((p) => p.billingCycle === 'annual').length;
+const annualPoolCount = plans.filter((p) => p.billingCycle === 'custom_annual').length;
+const onetimeCount = plans.filter((p) => p.billingCycle === 'onetime').length;
+
+const billingTracks = [
+  {
+    key: 'monthly',
+    label: '月付配额',
+    count: monthlyCount,
+    pct: ((monthlyCount / plans.length) * 100).toFixed(1),
+    rule: '按月续费、逐月清零，适合先小额试水。',
+  },
+  {
+    key: 'annual',
+    label: '按月重置年付',
+    count: annualResetCount,
+    pct: ((annualResetCount / plans.length) * 100).toFixed(1),
+    rule: '一次付全年，主数字列月均并保留整单总额。',
+  },
+  {
+    key: 'pool',
+    label: '全年共用总池',
+    count: annualPoolCount,
+    pct: ((annualPoolCount / plans.length) * 100).toFixed(1),
+    rule: '整年共享总流量，绝不拆成每月配额计算。',
+  },
+  {
+    key: 'onetime',
+    label: '一次性买断',
+    count: onetimeCount,
+    pct: ((onetimeCount / plans.length) * 100).toFixed(1),
+    rule: '单次购入、无月度到期，按整单价格核对。',
+  },
+];
+
+const topThree = brands.slice(0, 3).map((brand) => ({
+  brand,
+  summary: getLowestPlanSummary(brand.slug, plans),
+}));
+
+const schemas = [
+  buildWebSiteSchema(),
+  buildOrganizationSchema(),
+  buildItemListSchema(
+    '2027梯子测评现役服务商目录',
+    brands.map((b) => ({ name: b.name, url: `${SITE.url}/providers/${b.slug}/`, position: b.rank }))
+  ),
+  buildFaqSchema(featuredFaqs),
+];
+---
+<BaseLayout
+  title="2027梯子测评 — 机场榜单、资费口径核对与理性选型方志"
+  description="独立整理的2027机场与代理服务测评台账：覆盖20家现役服务商档案、78档参考套餐换算、年付月均成本测算、协议差异及212条实用问答。"
+  canonicalPath="/"
+  schemas={schemas}
+>
+  <section class="tz-desk-hero">
+    <div class="tz-container">
+      <div class="tz-desk-grid">
+        <div class="tz-desk-main">
+          <p class="tz-desk-eyebrow">2027 独立代理服务方志 · 同尺核对台账</p>
+          <h1>按流量与预算，直接筛选 {brands.length} 家服务商</h1>
+          <p class="tz-desk-lead">
+            统一归档 {brands.length} 家现役服务商与 {plans.length} 档参考方案；所有年付同步拆解月均与整单总额，全年共用流量池绝不误除以 12。
+          </p>
+
+          <form class="tz-desk-form" action="/tools/cost-calculator/" method="get" aria-label="快速筛选匹配方案">
+            <div class="tz-desk-form-grid">
+              <label class="tz-desk-field">
+                <span>预计每月流量 (GB)</span>
+                <input
+                  type="number"
+                  name="gb"
+                  min="0"
+                  step="1"
+                  value="120"
+                  placeholder="如 120"
+                  inputmode="numeric"
+                />
+              </label>
+              <label class="tz-desk-field">
+                <span>计费周期</span>
+                <select name="cycle">
+                  <option value="all">全部周期</option>
+                  <option value="monthly">仅看月付</option>
+                  <option value="annual">仅看年付</option>
+                  <option value="onetime">仅看买断</option>
+                </select>
+              </label>
+              <label class="tz-desk-field">
+                <span>预算上限 (¥，选填)</span>
+                <input
+                  type="number"
+                  name="budget"
+                  min="0"
+                  step="0.01"
+                  placeholder="如 25"
+                  inputmode="decimal"
+                />
+              </label>
+            </div>
+            <div class="tz-desk-form-bar">
+              <button type="submit" class="tz-btn tz-btn-primary tz-desk-submit">筛选匹配方案</button>
+              <span class="tz-desk-hint">提交即携带参数进入本地精算器</span>
+            </div>
+          </form>
+
+          <div class="tz-desk-shortcuts" aria-label="常用直达入口">
+            <a href="/rankings/">评测榜单 ({brands.length})</a>
+            <a href="/pricing/">资费索引 ({plans.length})</a>
+            <a href="/search/">站内搜索</a>
+            <a href="/tools/compare/">横向比对</a>
+          </div>
+        </div>
+
+        <aside class="tz-desk-ledger" aria-label="台账实时分布快照">
+          <div class="tz-desk-ledger-head">
+            <span class="tz-desk-ledger-title">台账实时分布</span>
+            <a class="tz-desk-ledger-link" href="/methodology/">核对口径 →</a>
+          </div>
+
+          <dl class="tz-desk-stats">
+            <div class="tz-desk-stat">
+              <dt>现役服务商</dt>
+              <dd>{brands.length} <small>家</small></dd>
+            </div>
+            <div class="tz-desk-stat">
+              <dt>参考套餐</dt>
+              <dd>{plans.length} <small>档</small></dd>
+            </div>
+            <div class="tz-desk-stat tz-desk-stat-wide">
+              <dt>四类计费分布</dt>
+              <dd class="tz-desk-stat-compact">
+                {monthlyCount} 月付 / {annualResetCount} 重置年包 / {annualPoolCount} 全年共用 / {onetimeCount} 买断
+              </dd>
+            </div>
+            <div class="tz-desk-stat tz-desk-stat-wide">
+              <dt>正式问答档案</dt>
+              <dd class="tz-desk-stat-compact">
+                {totalFaqs} 条正式问答（{siteFaqs.length} 通用 + {brandFaqs.length} 品牌）
+              </dd>
+            </div>
+          </dl>
+
+          <div class="tz-desk-anchors">
+            <span class="tz-desk-anchors-label">前三席速览</span>
+            <ul class="tz-desk-anchor-list">
+              {topThree.map(({ brand, summary }) => (
+                <li>
+                  <a class="tz-desk-anchor" href={`/providers/${brand.slug}/`}>
+                    <span class="tz-desk-anchor-rank">#{brand.rank}</span>
+                    <span class="tz-desk-anchor-name">{brand.name}</span>
+                    <span class="tz-desk-anchor-price">{summary.primary}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="tz-flow-section" aria-label="三步选型路径">
+    <div class="tz-container">
+      <nav class="tz-flow-bar" aria-label="选型决策步骤">
+        <a class="tz-flow-step" href="/rankings/">
+          <span class="tz-flow-no">01</span>
+          <span class="tz-flow-copy">
+            <strong>先看 20 家综合排位</strong>
+            <small>统一核对线路类型、协议与公开代码</small>
+          </span>
+        </a>
+        <a class="tz-flow-step" href="/pricing/">
+          <span class="tz-flow-no">02</span>
+          <span class="tz-flow-copy">
+            <strong>按周期拆解资费明细</strong>
+            <small>严分月付、重置年包、全年共用与买断</small>
+          </span>
+        </a>
+        <a class="tz-flow-step" href="/tools/compare/">
+          <span class="tz-flow-no">03</span>
+          <span class="tz-flow-copy">
+            <strong>并排对比锁定候选</strong>
+            <small>拉取 2–3 家服务商同屏对照核心参数</small>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <div class="tz-section-head">
+        <div>
+          <h2>前 8 席台账与四轨道资费分布</h2>
+          <p class="tz-muted-copy">左侧节选排位前 8 席保持字段一致，右侧按实际档位比例汇总四类计费规则。</p>
+        </div>
+        <a class="tz-link-inline" href="/rankings/">查看全部 20 家 →</a>
+      </div>
+
+      <div class="tz-workbench-grid">
+        <div class="tz-workbench-ledger">
+          <RankingsLedger brands={brands.slice(0, 8)} compact={true} plans={plans} />
+          <p class="tz-disclosure-line tz-mt-sm">
+            排序依据与商业关系说明见 <a class="tz-link-inline" href="/methodology/">评测口径</a> 及 <a class="tz-link-inline" href="/disclosure/">推广披露</a>；实际结账金额与权益请以服务商页面为准。
+          </p>
+        </div>
+
+        <aside class="tz-workbench-aside" aria-label="四轨道计费分布">
+          <div class="tz-track-card">
+            <div class="tz-track-head">
+              <h3>四轨道计费分布</h3>
+              <span class="tz-mono">{plans.length} 档合计</span>
+            </div>
+            <ul class="tz-track-list">
+              {billingTracks.map((track) => (
+                <li class="tz-track-item">
+                  <div class="tz-track-row">
+                    <span class="tz-track-name">{track.label}</span>
+                    <span class="tz-track-val"><strong>{track.count}</strong> 档 · {track.pct}%</span>
+                  </div>
+                  <div class="tz-track-meter" aria-hidden="true">
+                    <span class={`tz-track-fill is-${track.key}`} style={`width: ${track.pct}%`}></span>
+                  </div>
+                  <p class="tz-track-rule">{track.rule}</p>
+                </li>
+              ))}
+            </ul>
+            <a class="tz-btn tz-btn-ghost tz-track-cta" href="/pricing/">检索全部 {plans.length} 档明细 →</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="tz-section tz-section-wash">
+    <div class="tz-container">
+      <div class="tz-section-head">
+        <div>
+          <h2>20 家现役服务商速查矩阵</h2>
+          <p class="tz-muted-copy">按排位与协议紧凑排列，点击任意条目直达独立档案、完整档位与专属十问。</p>
+        </div>
+        <a class="tz-link-inline" href="/providers/">展开完整名录 →</a>
+      </div>
+      <div class="tz-provider-index-grid">
+        {brands.map((b) => (
+          <a class="tz-provider-chip" href={`/providers/${b.slug}/`}>
+            <span class="tz-chip-rank">{String(b.rank).padStart(2, '0')}</span>
+            <span class="tz-chip-name">{b.name}</span>
+            <span class="tz-chip-proto">{b.protocol}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <div class="tz-section-head">
+        <div>
+          <h2>三项台账核对准则</h2>
+          <p class="tz-muted-copy">查阅任意排名或套餐前，可先确认本站统一采用的换算与呈现口径。</p>
+        </div>
+        <a class="tz-link-inline" href="/methodology/">阅读完整口径 →</a>
+      </div>
+      <div class="tz-method-strip">
+        <article class="tz-method-cell">
+          <span class="tz-method-no">准则一</span>
+          <h3>年付拆解双行呈现</h3>
+          <p>按月重置的年付主数字展示月均参考成本，副行同步保留整单一次付款总额，避免误读为可按月扣费。</p>
+        </article>
+        <article class="tz-method-cell">
+          <span class="tz-method-no">准则二</span>
+          <h3>四类流量严格分列</h3>
+          <p>明确区分月付清零、按月重置年包、全年共享总流量池与无期限买断包，绝不把全年共享额度平均拆算到月。</p>
+        </article>
+        <article class="tz-method-cell">
+          <span class="tz-method-no">准则三</span>
+          <h3>排序与事实相分离</h3>
+          <p>席位属于跨页一致的编辑排序规则，所有价格、协议与优惠码字段单独列示，不含虚构测速、延迟或解锁结论。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="tz-section tz-section-wash">
+    <div class="tz-container">
+      <div class="tz-section-head">
+        <div>
+          <h2>高频问题摘录</h2>
+          <p class="tz-muted-copy">围绕年付月均换算、推广链接识别与订阅选择整理的核心问答。</p>
+        </div>
+        <a class="tz-link-inline" href="/faq/">检索全部 {totalFaqs} 条问答 →</a>
+      </div>
+      <FaqAccordion items={featuredFaqs} idPrefix="home-faq" brandNameMap={brandNameMap} />
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <div class="tz-closing-grid">
+        <article class="tz-panel">
+          <h3>预算精算与多品牌横评</h3>
+          <p>进入测算工具按实时流量需求与周期偏好重排全部 {plans.length} 档方案，或将两至三家候选拉到同一张表并排核对。</p>
+          <div class="tz-inline-links tz-mt-sm">
+            <a class="tz-link-inline" href="/tools/cost-calculator/">打开成本精算器 →</a>
+            <a class="tz-link-inline" href="/tools/compare/">进入品牌横向比对 →</a>
+          </div>
+        </article>
+        <article class="tz-panel">
+          <h3>内容目录与关系说明</h3>
+          <p>全部专题指南与二十份独立品牌档案统一归档于文章总目录；站内部分外链含合作佣金，合作边界与联系渠道均有明文披露。</p>
+          <div class="tz-inline-links tz-mt-sm">
+            <a class="tz-link-inline" href="/articles/">进入文章总目录 →</a>
+            <a class="tz-link-inline" href="/disclosure/">查看披露说明 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

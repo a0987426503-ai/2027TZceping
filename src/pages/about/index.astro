@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { brands, plans, allFaqs } from '../../data';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '关于本站', href: '/about/' },
+  ]),
+];
+---
+<BaseLayout
+  title="关于本站 — 2027梯子测评定位与维护原则 | 2027梯子测评"
+  description="了解2027梯子测评的站点定位、统一数据维护方式、资料更正流程及内容范围。"
+  canonicalPath="/about/"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>关于本站</span>
+      </nav>
+      <h1>关于 2027梯子测评</h1>
+      <p class="tz-lead">一个以计费透明度、参数对照与实用问答为核心的中文代理服务资料索引。</p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container tz-prose-wrap">
+      <div class="tz-prose">
+        <h2>我们在做什么</h2>
+        <p>2027梯子测评专注于把分散在各服务商页面中的套餐价格、流量周期、线路说明与支持协议整理为可横向核对的统一台账。当前共收录 {brands.length} 家现役服务商、{plans.length} 档参考套餐以及 {allFaqs.length} 条常见问题。</p>
+
+        <h2>内容克制原则</h2>
+        <ul>
+          <li>不虚构未经过真实记录的速度数值、节点数量、延迟成绩或用户评价。</li>
+          <li>不把编辑排序包装成独立实验室测试冠军，也不替服务商作出退款或隐私担保。</li>
+          <li>发现价格、优惠码或链接变化时，欢迎通过联系页面提供线索，核实后统一更新数据来源。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

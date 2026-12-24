@@ -1,0 +1,399 @@
+---
+import BrandMark from './BrandMark.astro';
+import { SITE, PRIMARY_NAV } from '../data/navigation';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = Astro.url.pathname } = Astro.props;
+
+function normalizePath(path: string): string {
+  if (!path) return '/';
+  const clean = path.split('?')[0].split('#')[0];
+  if (clean === '') return '/';
+  return clean.endsWith('/') ? clean : `${clean}/`;
+}
+
+const activePath = normalizePath(currentPath);
+
+function isActive(href: string): boolean {
+  const target = normalizePath(href);
+  if (target === '/') return activePath === '/';
+  return activePath === target || activePath.startsWith(target);
+}
+
+const hasHomeInPrimary = PRIMARY_NAV.some((item) => normalizePath(item.href) === '/');
+const drawerNav = hasHomeInPrimary
+  ? PRIMARY_NAV
+  : [{ label: '首页', href: '/', role: 'home' }, ...PRIMARY_NAV];
+---
+
+<header class="tz-header">
+  <div class="tz-container tz-header-inner">
+    <a href="/" class="tz-brand-link" aria-label={`${SITE.name} 首页`}>
+      <BrandMark size={28} />
+      <span class="tz-brand-name">{SITE.name}</span>
+    </a>
+
+    <nav class="tz-nav-desktop" aria-label="主导航">
+      <ul class="tz-nav-list">
+        {PRIMARY_NAV.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <li>
+              <a
+                href={item.href}
+                class:list={['tz-nav-link', active && 'is-active']}
+                aria-current={active ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="tz-menu-toggle"
+      id="tz-menu-open"
+      aria-expanded="false"
+      aria-controls="tz-mobile-drawer"
+      aria-label="打开导航菜单"
+    >
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M2.5 5H17.5M2.5 10H17.5M2.5 15H17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div class="tz-drawer-backdrop" id="tz-drawer-backdrop" hidden></div>
+
+<aside
+  class="tz-drawer"
+  id="tz-mobile-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站点导航"
+  hidden
+>
+  <div class="tz-drawer-head">
+    <a href="/" class="tz-brand-link" data-drawer-close>
+      <BrandMark size={26} />
+      <span class="tz-brand-name">{SITE.name}</span>
+    </a>
+    <button
+      type="button"
+      class="tz-drawer-close"
+      id="tz-menu-close"
+      aria-label="关闭导航菜单"
+    >
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M4.5 4.5L15.5 15.5M15.5 4.5L4.5 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+      </svg>
+    </button>
+  </div>
+
+  <nav class="tz-drawer-nav" aria-label="移动端导航">
+    <ul>
+      {drawerNav.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <li>
+            <a
+              href={item.href}
+              class:list={['tz-drawer-link', active && 'is-active']}
+              aria-current={active ? 'page' : undefined}
+              data-drawer-close
+            >
+              <span>{item.label}</span>
+              <span class="tz-drawer-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+</aside>
+
+<script is:inline>
+  (() => {
+    const openBtn = document.getElementById('tz-menu-open');
+    const closeBtn = document.getElementById('tz-menu-close');
+    const drawer = document.getElementById('tz-mobile-drawer');
+    const backdrop = document.getElementById('tz-drawer-backdrop');
+    if (!openBtn || !closeBtn || !drawer || !backdrop) return;
+
+    const closeLinks = drawer.querySelectorAll('[data-drawer-close]');
+    const desktopMq = window.matchMedia('(min-width: 961px)');
+    let lastFocused = null;
+
+    function isOpen() {
+      return !drawer.hidden;
+    }
+
+    function openDrawer() {
+      if (isOpen()) return;
+      lastFocused = document.activeElement;
+      drawer.hidden = false;
+      backdrop.hidden = false;
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('tz-drawer-open');
+      closeBtn.focus();
+    }
+
+    function closeDrawer(restoreFocus = true) {
+      if (!isOpen()) return;
+      drawer.hidden = true;
+      backdrop.hidden = true;
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('tz-drawer-open');
+      if (restoreFocus && lastFocused instanceof HTMLElement) {
+        lastFocused.focus();
+      }
+      lastFocused = null;
+    }
+
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', () => closeDrawer(true));
+    backdrop.addEventListener('click', () => closeDrawer(true));
+
+    closeLinks.forEach((el) => {
+      el.addEventListener('click', () => closeDrawer(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        event.preventDefault();
+        closeDrawer(true);
+      }
+    });
+
+    desktopMq.addEventListener('change', (event) => {
+      if (event.matches && isOpen()) {
+        closeDrawer(false);
+      }
+    });
+  })();
+</script>
+
+<style>
+  .tz-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--tz-z-header);
+    background-color: var(--tz-sheet);
+    border-bottom: 1px solid var(--tz-ink);
+  }
+
+  .tz-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tz-space-4);
+    min-height: var(--tz-header-h);
+    min-width: 0;
+  }
+
+  .tz-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--tz-ink);
+    text-decoration: none;
+    min-width: 0;
+    flex-shrink: 1;
+    padding-block: 0.35rem;
+  }
+
+  .tz-brand-link:hover {
+    color: var(--tz-cobalt);
+  }
+
+  .tz-brand-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tz-nav-desktop {
+    display: none;
+    min-width: 0;
+  }
+
+  .tz-nav-list {
+    display: flex;
+    align-items: center;
+    gap: var(--tz-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tz-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tz-header-h);
+    padding-inline: 0.65rem;
+    color: var(--tz-muted);
+    font-size: var(--tz-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color var(--tz-transition), border-color var(--tz-transition);
+  }
+
+  .tz-nav-link:hover {
+    color: var(--tz-ink);
+    border-bottom-color: var(--tz-rule-strong);
+  }
+
+  .tz-nav-link.is-active {
+    color: var(--tz-cobalt);
+    border-bottom-color: var(--tz-cobalt);
+  }
+
+  .tz-menu-toggle,
+  .tz-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0;
+    border: 1px solid var(--tz-rule-strong);
+    border-radius: var(--tz-radius);
+    background-color: var(--tz-sheet);
+    color: var(--tz-ink);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tz-menu-toggle:hover,
+  .tz-drawer-close:hover {
+    border-color: var(--tz-ink);
+    background-color: var(--tz-wash);
+    color: var(--tz-cobalt);
+  }
+
+  .tz-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--tz-z-backdrop);
+    background-color: var(--tz-backdrop);
+  }
+
+  .tz-drawer-backdrop[hidden] {
+    display: none;
+  }
+
+  .tz-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--tz-z-drawer);
+    width: min(320px, 92vw);
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--tz-sheet);
+    border-left: 1px solid var(--tz-ink);
+    overflow-y: auto;
+  }
+
+  .tz-drawer[hidden] {
+    display: none;
+  }
+
+  .tz-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tz-space-3);
+    min-height: var(--tz-header-h);
+    padding-inline: var(--tz-space-4);
+    border-bottom: 1px solid var(--tz-ink);
+    flex-shrink: 0;
+  }
+
+  .tz-drawer-nav {
+    padding: var(--tz-space-3) var(--tz-space-4) var(--tz-space-6);
+  }
+
+  .tz-drawer-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--tz-border);
+  }
+
+  .tz-drawer-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tz-space-3);
+    min-height: 46px;
+    padding: 0.7rem 0.5rem;
+    border-bottom: var(--tz-border);
+    color: var(--tz-ink);
+    font-size: var(--tz-text-base);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .tz-drawer-link:hover {
+    background-color: var(--tz-paper);
+    color: var(--tz-cobalt);
+  }
+
+  .tz-drawer-link.is-active {
+    color: var(--tz-cobalt);
+    background-color: var(--tz-cobalt-wash);
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--tz-cobalt);
+  }
+
+  .tz-drawer-arrow {
+    font-family: var(--tz-font-mono);
+    font-size: var(--tz-text-sm);
+    color: var(--tz-muted);
+    flex-shrink: 0;
+  }
+
+  .tz-drawer-link.is-active .tz-drawer-arrow {
+    color: var(--tz-cobalt);
+  }
+
+  :global(body.tz-drawer-open) {
+    overflow: hidden;
+  }
+
+  @media (min-width: 961px) {
+    .tz-nav-desktop {
+      display: block;
+    }
+
+    .tz-menu-toggle {
+      display: none;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .tz-brand-name {
+      font-size: 0.96rem;
+    }
+  }
+</style>

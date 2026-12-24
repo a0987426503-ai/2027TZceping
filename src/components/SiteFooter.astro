@@ -1,0 +1,257 @@
+---
+import BrandMark from './BrandMark.astro';
+import { SITE, FOOTER_SECTIONS } from '../data/navigation';
+
+function isExternalLink(href: string, explicit?: boolean): boolean {
+  if (typeof explicit === 'boolean') return explicit;
+  return /^https?:\/\//i.test(href) && !href.startsWith(`https://${SITE.domain}`);
+}
+
+const descClauses = SITE.description.split('、');
+---
+
+<footer class="tz-footer">
+  <div class="tz-container tz-footer-inner">
+    <div class="tz-footer-grid">
+      <div class="tz-footer-colophon">
+        <a href="/" class="tz-footer-brand">
+          <BrandMark size={28} tone="inverted" />
+          <span class="tz-footer-brand-name">{SITE.name}</span>
+        </a>
+        <p class="tz-footer-domain tz-mono">{SITE.domain}</p>
+        <p class="tz-footer-desc">{descClauses.map((part, idx) => (
+          <span class="tz-footer-desc-clause">{part}{idx < descClauses.length - 1 ? '、' : ''}</span>
+        ))}</p>
+      </div>
+
+      {FOOTER_SECTIONS.map((section) => (
+        <section class="tz-footer-section" aria-label={section.heading}>
+          <h2 class="tz-footer-heading">{section.heading}</h2>
+          <ul class="tz-footer-list">
+            {section.links.map((link) => {
+              const external = isExternalLink(link.href, link.external);
+              return (
+                <li>
+                  <a
+                    href={link.href}
+                    class="tz-footer-link"
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <div class="tz-footer-bottom">
+      <p class="tz-footer-copy">© 2027 梯子测评 · {SITE.domain}</p>
+      <p class="tz-footer-disclosure">
+        部分外链含合作佣金，不影响资费与排序口径 · <a href="/disclosure/">披露说明</a>
+      </p>
+      <p class="tz-footer-contact">
+        Telegram 联系：<a
+          href={SITE.telegramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tz-mono"
+        >{SITE.telegramHandle}</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .tz-footer {
+    margin-top: auto;
+    background-color: var(--tz-footer-bg);
+    color: var(--tz-footer-ink);
+    border-top: 2px solid var(--tz-cobalt);
+    min-width: 0;
+  }
+
+  .tz-footer-inner {
+    padding-block: var(--tz-space-10) var(--tz-space-6);
+  }
+
+  .tz-footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tz-space-6) var(--tz-space-6);
+    padding-bottom: var(--tz-space-8);
+    border-bottom: 1px solid var(--tz-footer-rule);
+    min-width: 0;
+  }
+
+  @media (min-width: 640px) {
+    .tz-footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--tz-space-8) var(--tz-space-6);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .tz-footer-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--tz-space-8) var(--tz-space-6);
+    }
+  }
+
+  .tz-footer-colophon {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tz-space-2);
+    padding-top: var(--tz-space-3);
+    border-top: 1px solid var(--tz-footer-rule);
+    min-width: 0;
+  }
+
+  .tz-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--tz-footer-ink);
+    text-decoration: none;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .tz-footer-brand:hover {
+    color: var(--tz-footer-hover);
+  }
+
+  .tz-footer-brand-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .tz-footer-domain {
+    font-size: var(--tz-text-xs);
+    letter-spacing: var(--tz-track-wide);
+    color: var(--tz-footer-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .tz-footer-desc {
+    margin-top: var(--tz-space-1);
+    font-size: var(--tz-text-sm);
+    line-height: var(--tz-leading-normal);
+    color: var(--tz-footer-muted);
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .tz-footer-desc-clause {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .tz-footer-section {
+    padding-top: var(--tz-space-3);
+    border-top: 1px solid var(--tz-footer-rule);
+    min-width: 0;
+  }
+
+  .tz-footer-heading {
+    margin: 0 0 var(--tz-space-3);
+    font-size: var(--tz-text-xs);
+    font-weight: 700;
+    letter-spacing: var(--tz-track-index);
+    text-transform: uppercase;
+    color: var(--tz-footer-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .tz-footer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+  }
+
+  .tz-footer-link {
+    display: inline-block;
+    color: var(--tz-footer-muted);
+    font-size: var(--tz-text-sm);
+    line-height: 1.45;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--tz-transition);
+  }
+
+  .tz-footer-link:hover {
+    color: var(--tz-footer-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .tz-footer :focus-visible {
+    outline: 2px solid #9B99F2;
+    outline-offset: 2px;
+  }
+
+  .tz-footer-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tz-space-2) var(--tz-space-6);
+    padding-top: var(--tz-space-5);
+    font-size: var(--tz-text-xs);
+    line-height: var(--tz-leading-normal);
+    color: var(--tz-footer-muted);
+    min-width: 0;
+  }
+
+  @media (min-width: 900px) {
+    .tz-footer-bottom {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--tz-space-2) var(--tz-space-6);
+    }
+  }
+
+  .tz-footer-copy,
+  .tz-footer-disclosure,
+  .tz-footer-contact {
+    min-width: 0;
+  }
+
+  .tz-footer-copy {
+    color: var(--tz-footer-ink);
+    font-weight: 600;
+    overflow-wrap: break-word;
+  }
+
+  .tz-footer-disclosure {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .tz-footer-contact {
+    white-space: nowrap;
+  }
+
+  .tz-footer-disclosure a,
+  .tz-footer-contact a {
+    color: var(--tz-footer-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .tz-footer-disclosure a:hover,
+  .tz-footer-contact a:hover {
+    color: var(--tz-footer-hover);
+  }
+</style>

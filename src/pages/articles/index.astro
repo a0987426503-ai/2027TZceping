@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { brands, plans, getPlansByBrand } from '../../data';
+import { publishedArticles } from '../../data/articles';
+import { buildBreadcrumbSchema, buildItemListSchema } from '../../lib/seo';
+import { SITE } from '../../data/navigation';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '文章总目录', href: '/articles/' },
+  ]),
+  buildItemListSchema(
+    '2027梯子测评已发布原创文章',
+    publishedArticles.map((art, idx) => ({
+      name: art.title,
+      url: `${SITE.url}/articles/${art.slug}/`,
+      position: idx + 1,
+    }))
+  ),
+];
+---
+<BaseLayout
+  title="文章总目录 — 精选指南、评测档案与资费专题索引 | 2027梯子测评"
+  description={`2027梯子测评正式内容总目录：汇集已发布${publishedArticles.length}篇深度原创指南、${brands.length}家服务商独立档案、综合榜单、${plans.length}档资费横评及选型工具入口。`}
+  canonicalPath="/articles/"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>文章总目录</span>
+      </nav>
+      <h1>文章总目录</h1>
+      <p class="tz-lead">
+        本站将全部已发布深度指南、服务商档案、计费分析与工具手册集中收纳于此目录。当前共收录 {publishedArticles.length} 篇已上线长文指南及 {brands.length} 份现役服务商档案，全部提供对应常见问题解答。
+      </p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <h2>已发布指南与深度评测（{publishedArticles.length} 篇）</h2>
+      <p class="tz-muted-copy tz-mb-sm">涵盖选购入门、客户端实操、故障排查、专线原理、品牌对比、资费模型与场景方案，每篇均配 10 条独立问答。</p>
+      <div class="tz-directory-list tz-art-catalog">
+        {publishedArticles.map((art) => (
+          <article class="tz-dir-row tz-art-catalog-row">
+            <span class="tz-tag tz-tag-cobalt tz-art-cat-pill">{art.cluster}</span>
+            <div class="tz-art-cat-body">
+              <h3><a href={`/articles/${art.slug}/`}>{art.title}</a></h3>
+              <p class="tz-muted-copy">{art.description}</p>
+            </div>
+            <a class="tz-link-inline tz-art-cat-go" href={`/articles/${art.slug}/`}>阅读 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="tz-section tz-section-wash">
+    <div class="tz-container">
+      <h2>核心榜单与方法专题</h2>
+      <div class="tz-directory-list">
+        <article class="tz-dir-row">
+          <span class="tz-tag tz-tag-cobalt">榜单专题</span>
+          <div>
+            <h3><a href="/rankings/">2027 现役服务商评测榜单（20 家）</a></h3>
+            <p class="tz-muted-copy">按统一列字段展示持久化排位、专线/协议类型、入门参考价与直达入口。</p>
+          </div>
+          <a class="tz-link-inline" href="/rankings/">阅读 →</a>
+        </article>
+        <article class="tz-dir-row">
+          <span class="tz-tag tz-tag-cobalt">资费专题</span>
+          <div>
+            <h3><a href="/pricing/">78 档参考套餐资费索引</a></h3>
+            <p class="tz-muted-copy">区分月付、年付及一次性不限时包，年付方案优先显示月均成本折算。</p>
+          </div>
+          <a class="tz-link-inline" href="/pricing/">阅读 →</a>
+        </article>
+        <article class="tz-dir-row">
+          <span class="tz-tag tz-tag-plum">口径说明</span>
+          <div>
+            <h3><a href="/methodology/">评测口径与计费换算方法</a></h3>
+            <p class="tz-muted-copy">说明年付月均换算公式、全年共用流量判定原则及编辑排序边界。</p>
+          </div>
+          <a class="tz-link-inline" href="/methodology/">阅读 →</a>
+        </article>
+        <article class="tz-dir-row">
+          <span class="tz-tag tz-tag-sage">实用工具</span>
+          <div>
+            <h3><a href="/tools/compare/">服务商并排横向对比</a></h3>
+            <p class="tz-muted-copy">自由勾选 2 至 3 家服务商，同屏比较线路、协议、档位与公开优惠码。</p>
+          </div>
+          <a class="tz-link-inline" href="/tools/compare/">打开 →</a>
+        </article>
+        <article class="tz-dir-row">
+          <span class="tz-tag tz-tag-sage">实用工具</span>
+          <div>
+            <h3><a href="/tools/cost-calculator/">单 GB 成本与月均流量精算器</a></h3>
+            <p class="tz-muted-copy">根据个人月均流量需求与计费偏好筛选全部 {plans.length} 档参考套餐。</p>
+          </div>
+          <a class="tz-link-inline" href="/tools/cost-calculator/">打开 →</a>
+        </article>
+        <article class="tz-dir-row">
+          <span class="tz-tag tz-tag-plum">问答集合</span>
+          <div>
+            <h3><a href="/faq/">全站问答中心（212 条）</a></h3>
+            <p class="tz-muted-copy">集中收录 12 条选型通用问答与 20 家服务商共 200 条品牌专属问答，支持关键词检索。</p>
+          </div>
+          <a class="tz-link-inline" href="/faq/">打开 →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="tz-section tz-section-wash">
+    <div class="tz-container">
+      <h2>服务商独立档案（20 篇）</h2>
+      <p class="tz-muted-copy tz-mb-sm">每篇档案独立梳理该服务商的线路属性、支持协议、完整套餐表、选购注意事项及 10 条定制问答。</p>
+      <div class="tz-provider-index-grid">
+        {brands.map((b) => (
+          <a class="tz-provider-chip" href={`/providers/${b.slug}/`}>
+            <span class="tz-chip-rank">{String(b.rank).padStart(2, '0')}</span>
+            <span class="tz-chip-name">{b.name} 档案</span>
+            <span class="tz-chip-proto">{getPlansByBrand(b.slug).length} 档 · 10 问</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tz-art-catalog-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+    align-items: start;
+  }
+
+  .tz-art-cat-pill {
+    width: fit-content;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tz-art-cat-body {
+    min-width: 0;
+  }
+
+  .tz-art-cat-body h3 {
+    margin: 0 0 0.25rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .tz-art-cat-go {
+    white-space: nowrap;
+    flex-shrink: 0;
+    justify-self: start;
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .tz-art-catalog-row {
+      display: grid !important;
+      grid-template-columns: 108px minmax(0, 1fr) 72px !important;
+      gap: 1rem !important;
+      align-items: center !important;
+    }
+
+    .tz-art-cat-pill {
+      justify-self: start;
+    }
+
+    .tz-art-cat-go {
+      justify-self: end;
+      text-align: right;
+    }
+  }
+</style>

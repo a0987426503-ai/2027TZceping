@@ -1,0 +1,53 @@
+{
+  "site": "2027tiziceping.homes",
+  "seed": "2027tiziceping.homes",
+  "lockedAt": "2026-12-23",
+  "fixedSlots": {
+    "top": [1, 2, 3],
+    "middle": [7, 8, 9]
+  },
+  "order": [
+    "huanqiuti",
+    "dalaoyun",
+    "yunjixiexian",
+    "shandianshu",
+    "liulianyun",
+    "shenxingjiasu",
+    "shanyue",
+    "jilianyun",
+    "guangsuyun",
+    "feiv",
+    "lingdongyun",
+    "kuaili",
+    "langwang",
+    "yinxingren",
+    "kexinyun",
+    "sujie",
+    "tiziyun",
+    "guangnianti",
+    "bianyuanjiedian",
+    "muguangjiasu"
+  ],
+  "entries": [
+    { "rank": 1, "slug": "huanqiuti", "name": "环球梯", "lockType": "fixed" },
+    { "rank": 2, "slug": "dalaoyun", "name": "大佬云", "lockType": "fixed" },
+    { "rank": 3, "slug": "yunjixiexian", "name": "云界线", "lockType": "fixed" },
+    { "rank": 4, "slug": "shandianshu", "name": "闪电鼠", "lockType": "seeded_random" },
+    { "rank": 5, "slug": "liulianyun", "name": "榴莲云", "lockType": "seeded_random" },
+    { "rank": 6, "slug": "shenxingjiasu", "name": "神行加速", "lockType": "seeded_random" },
+    { "rank": 7, "slug": "shanyue", "name": "闪跃", "lockType": "fixed" },
+    { "rank": 8, "slug": "jilianyun", "name": "极连云", "lockType": "fixed" },
+    { "rank": 9, "slug": "guangsuyun", "name": "光速云", "lockType": "fixed" },
+    { "rank": 10, "slug": "feiv", "name": "飞V", "lockType": "seeded_random" },
+    { "rank": 11, "slug": "lingdongyun", "name": "灵动云", "lockType": "seeded_random" },
+    { "rank": 12, "slug": "kuaili", "name": "快狸", "lockType": "seeded_random" },
+    { "rank": 13, "slug": "langwang", "name": "浪网", "lockType": "seeded_random" },
+    { "rank": 14, "slug": "yinxingren", "name": "隐形人", "lockType": "seeded_random" },
+    { "rank": 15, "slug": "kexinyun", "name": "可信云", "lockType": "seeded_random" },
+    { "rank": 16, "slug": "sujie", "name": "速界", "lockType": "seeded_random" },
+    { "rank": 17, "slug": "tiziyun", "name": "梯子云", "lockType": "seeded_random" },
+    { "rank": 18, "slug": "guangnianti", "name": "光年梯", "lockType": "seeded_random" },
+    { "rank": 19, "slug": "bianyuanjiedian", "name": "边缘节点", "lockType": "seeded_random" },
+    { "rank": 20, "slug": "muguangjiasu", "name": "暮光加速", "lockType": "seeded_random" }
+  ]
+}

@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '站内搜索', href: '/search/' },
+  ]),
+];
+---
+<BaseLayout
+  title="站内搜索 — 检索服务商、套餐与问答 | 2027梯子测评"
+  description="在本地浏览器快速检索2027梯子测评全站的服务商档案、套餐说明、评测口径与问答内容。"
+  canonicalPath="/search/"
+  robots="noindex, follow"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>站内搜索</span>
+      </nav>
+      <h1>站内搜索</h1>
+      <p class="tz-lead">输入服务商名称、协议（如 VLESS / Trojan）、计费类型或常见问题关键词进行全文检索。</p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <div id="tz-search-root" class="tz-panel tz-search-box">
+        <div id="tz-pagefind-ui"></div>
+        <noscript>
+          <p>请启用浏览器脚本以使用全文检索，或直接前往 <a class="tz-link-inline" href="/providers/">品牌名录</a>、<a class="tz-link-inline" href="/articles/">文章总目录</a>、<a class="tz-link-inline" href="/faq/">问答中心</a>。</p>
+        </noscript>
+        <p class="tz-search-shortcuts tz-muted-copy">
+          快速入口：<a class="tz-link-inline" href="/providers/">20 家品牌档案</a> · <a class="tz-link-inline" href="/pricing/">78 档资费索引</a> · <a class="tz-link-inline" href="/faq/">212 条问答中心</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      const mount = document.getElementById('tz-pagefind-ui');
+      if (!mount) return;
+      if (typeof window.PagefindUI !== 'function') {
+        mount.innerHTML = '<p class="tz-muted-copy">本地检索索引尚未加载，请稍后刷新或通过主导航浏览各栏目。</p>';
+        return;
+      }
+      new window.PagefindUI({
+        element: '#tz-pagefind-ui',
+        showSubResults: true,
+        resetStyles: false,
+        translations: {
+          placeholder: '搜索服务商、套餐、协议或问答…',
+          zero_results: '未找到与“[SEARCH_TERM]”相关的结果，可尝试更换关键词。',
+          load_more: '加载更多结果',
+          many_results: '找到 [COUNT] 条相关页面',
+          one_result: '找到 1 条相关页面',
+          clear_search: '清空',
+        },
+      });
+    });
+  </script>
+</BaseLayout>

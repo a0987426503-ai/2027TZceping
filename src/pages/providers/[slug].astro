@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { brands, getPlansByBrand, getFaqsByBrand, computePlanPricing, formatCny, isHuanqiutiBrand } from '../../data';
+import { getBillingLabel, safeExternalRel } from '../../lib/format';
+import { buildBreadcrumbSchema, buildFaqSchema, buildProviderSchema } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return brands.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const brandPlans = getPlansByBrand(brand.slug);
+const brandFaqs = getFaqsByBrand(brand.slug);
+const isHqt = isHuanqiutiBrand(brand.slug);
+const idx = brands.findIndex((b) => b.slug === brand.slug);
+const prevBrand = idx > 0 ? brands[idx - 1] : null;
+const nextBrand = idx < brands.length - 1 ? brands[idx + 1] : null;
+const brandNameMap = Object.fromEntries(brands.map((b) => [b.slug, b.name]));
+
+const computedPlans = brandPlans.map((plan) => ({ plan, calc: computePlanPricing(plan) }));
+const monthlyPlans = computedPlans.filter((x) => x.plan.billingCycle === 'monthly');
+const annualPlans = computedPlans.filter((x) => x.plan.billingCycle === 'annual' || x.plan.billingCycle === 'custom_annual');
+const onetimePlans = computedPlans.filter((x) => x.plan.billingCycle === 'onetime');
+const bestPerGb = [...computedPlans].sort((a, b) => a.calc.perGbPriceCny - b.calc.perGbPriceCny)[0];
+const lowestCheckout = [...computedPlans].sort((a, b) => a.calc.effectivePriceCny - b.calc.effectivePriceCny)[0];
+const highestCheckout = [...computedPlans].sort((a, b) => b.calc.effectivePriceCny - a.calc.effectivePriceCny)[0];
+const hasSharedAnnual = brandPlans.some((p) => p.quotaPeriod === 'annual_total');
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '品牌名录', href: '/providers/' },
+    { name: brand.name, href: `/providers/${brand.slug}/` },
+  ]),
+  buildProviderSchema(brand, brandPlans),
+  buildFaqSchema(brandFaqs),
+];
+---
+<BaseLayout
+  title={`${brand.name}档案：档位拆解、协议支持与专属问答 | 2027梯子测评`}
+  description={`${brand.name}独立档案：梳理${brandPlans.length}档参考方案、${brand.lineType}、${brand.protocol}协议特点、单GB成本对比及${brandFaqs.length}条针对性解答。`}
+  canonicalPath={`/providers/${brand.slug}/`}
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/providers/">品牌名录</a><span>/</span><span>{brand.name}</span>
+      </nav>
+      <div class="tz-provider-hero">
+        <div>
+          <p class="tz-eyebrow">方志条目 #{String(brand.rank).padStart(2, '0')} · {brand.lineType}</p>
+          <h1>{brand.name} 品牌档案与资费解析</h1>
+          <p class="tz-lead">{brand.summary}</p>
+        </div>
+        <div class="tz-provider-actions">
+          <a class="tz-btn tz-btn-primary" href={brand.affiliateUrl} target="_blank" rel={safeExternalRel}>
+            进入 {brand.name} 官网注册
+          </a>
+          {brand.officialUrl && (
+            <a class="tz-btn tz-btn-ghost" href={brand.officialUrl} target="_blank" rel="noopener noreferrer">
+              独立主域入口
+            </a>
+          )}
+          {brand.couponCode && (
+            <button type="button" class="tz-btn tz-btn-ghost tz-copy-coupon" data-coupon={brand.couponCode}>
+              复制代码：{brand.couponCode}
+            </button>
+          )}
+        </div>
+      </div>
+      <p class="tz-disclosure-line">
+        {isHqt ? '本站商业合作入口；主列价格为八折参考额并保留划线原价，最终结算金额请以服务商页面为准。' : '本站商业合作入口；页面列示为 2026-12 归档挂牌价，最终结算金额请以服务商页面为准。'}
+      </p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <div class="tz-kv-grid tz-two-col">
+        <div class="tz-panel">
+          <h2>核心台账参数</h2>
+          <dl class="tz-spec-list">
+            <div><dt>席位编号</dt><dd>第 {brand.rank} 席（编辑排序规则）</dd></div>
+            <div><dt>传输说明</dt><dd>{brand.lineType}</dd></div>
+            <div><dt>协议兼容</dt><dd>{brand.protocol}</dd></div>
+            <div><dt>收录档位</dt><dd>共 {brandPlans.length} 档（月付 {monthlyPlans.length} / 年付 {annualPlans.length} / 买断 {onetimePlans.length}）</dd></div>
+            <div><dt>备忘代码</dt><dd>{brand.couponCode ?? '无公开代码'}</dd></div>
+            <div><dt>定价规则</dt><dd>{brand.billingNotes}</dd></div>
+          </dl>
+        </div>
+        <div class="tz-panel">
+          <h2>结构特征与选型建议</h2>
+          <div class="tz-prose">
+            <h3>主要特色</h3>
+            <ul>{brand.highlights.map((h) => <li>{h}</li>)}</ul>
+            <h3>留意边界</h3>
+            <ul>{brand.limitations.map((l) => <li>{l}</li>)}</ul>
+            <p><strong>契合人群：</strong>{brand.suitableFor.join('、')}。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tz-section tz-section-wash">
+    <div class="tz-container">
+      <h2>{brand.name} 档位配置明细（{brandPlans.length} 档）</h2>
+      <p class="tz-muted-copy tz-mb-sm">
+        {isHqt
+          ? '下表按流量周期与单位成本并列展示；主价为八折参考额并附原价对照，年付条目先示月均再注整单总额。'
+          : '下表按真实归档挂牌价呈现，不预扣任何优惠；年付条目先示月均折算再注整单总额。'}
+      </p>
+      <div class="tz-table-scroll">
+        <table class="tz-ledger-table">
+          <thead>
+            <tr>
+              <th>周期类别</th>
+              <th>折合单价</th>
+              <th>流量规则</th>
+              <th>方案名</th>
+              <th>{isHqt ? '八折参考与原价' : '参考挂牌价'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {computedPlans.map(({ plan, calc: p }) => (
+              <tr>
+                <td>{getBillingLabel(plan.billingCycle)}</td>
+                <td class="tz-tabular">¥{formatCny(p.perGbPriceCny)}/GB</td>
+                <td class="tz-cell-wrap">{p.displayQuotaText}</td>
+                <td class="tz-cell-wrap"><strong>{plan.name}</strong></td>
+                <td>
+                  <span class="tz-price-main">{p.displayPrimaryPrice}</span>
+                  {p.hasExclusive80Discount && (
+                    <span class="tz-price-strike">原价 ¥{formatCny(p.originalPriceCny)}</span>
+                  )}
+                  {p.displaySecondaryNote && (
+                    <span class="tz-price-sub">{p.displaySecondaryNote}</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tz-callout-subtle tz-mt-md">
+        <h3>{brand.name} 档位分布简评</h3>
+        <div class="tz-prose">
+          <p>
+            从单笔付款门槛看，{brand.name}目前最易上手的一档为「{lowestCheckout.plan.name}」，整单参考额为 ¥{formatCny(lowestCheckout.calc.effectivePriceCny)}；最高一档「{highestCheckout.plan.name}」为 ¥{formatCny(highestCheckout.calc.effectivePriceCny)}。
+            若按每 GB 折合成本排序，账面效率居首的是「{bestPerGb.plan.name}」（约 ¥{formatCny(bestPerGb.calc.perGbPriceCny)}/GB）。
+          </p>
+          <p>
+            {hasSharedAnnual
+              ? `需要格外留意的是，${brand.name}的年付系列中含有整年共享总流量池方案，这类配额会在整整十二个月内共用，并非每月重新发放；下单前请先按全年预计消耗评估余量。`
+              : monthlyPlans.length > 0 && annualPlans.length > 0
+                ? `${brand.name}同时开放短期月付体验与长期年付锁价，初次接触时建议先从低门槛月付试水验证本地网络兼容性，确认匹配后再决定是否转入更省心的周期方案。`
+                : monthlyPlans.length > 0
+                  ? `由于当前台账仅收录按月周期档位，${brand.name}在灵活性方面负担更轻，适合希望按月控制开支或随时根据使用体验调整方案的用户。`
+                  : `由于当前归档档位以年度长周期为主，订阅前建议务必先核对自身全年持续使用需求及官方最新服务条款，谨慎安排一次性预算。`}
+          </p>
+        </div>
+      </div>
+
+      <div class="tz-inline-links tz-mt-sm">
+        <a class="tz-link-inline" href="/tools/compare/">与其余品牌同屏比对 →</a>
+        <a class="tz-link-inline" href="/tools/cost-calculator/">代入预计流量重算 →</a>
+        <a class="tz-link-inline" href="/pricing/">返回总资费索引 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <h2>{brand.name} 常见问答（{brandFaqs.length} 条）</h2>
+      <p class="tz-muted-copy tz-mb-sm">下列十条解答围绕该品牌的实际档位结构、付款方式及协议兼容特性独立整理。</p>
+      <FaqAccordion items={brandFaqs} idPrefix={`brand-${brand.slug}`} brandNameMap={brandNameMap} />
+    </div>
+  </section>
+
+  <section class="tz-section tz-section-wash">
+    <div class="tz-container">
+      <nav class="tz-prev-next" aria-label="相邻档案导航">
+        {prevBrand ? <a href={`/providers/${prevBrand.slug}/`}>← 上一席：#{prevBrand.rank} {prevBrand.name}</a> : <a href="/providers/">← 回到品牌名录</a>}
+        {nextBrand ? <a href={`/providers/${nextBrand.slug}/`}>下一席：#{nextBrand.rank} {nextBrand.name} →</a> : <a href="/rankings/">回到综合榜单 →</a>}
+      </nav>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('.tz-copy-coupon').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.getAttribute('data-coupon') || '';
+        const original = btn.textContent || '';
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = '已复制：' + code;
+          } else {
+            throw new Error('clipboard unavailable');
+          }
+        } catch {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            btn.textContent = ok ? '已复制：' + code : '请手动复制：' + code;
+          } catch {
+            btn.textContent = '请手动复制：' + code;
+          }
+        }
+        setTimeout(() => { btn.textContent = original; }, 2200);
+      });
+    });
+  </script>
+</BaseLayout>

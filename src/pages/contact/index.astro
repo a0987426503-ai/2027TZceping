@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/navigation';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '联系我们', href: '/contact/' },
+  ]),
+];
+---
+<BaseLayout
+  title="联系我们 — 资料勘误、套餐变动线索与沟通渠道 | 2027梯子测评"
+  description="通过2027梯子测评唯一指定对外联络入口提交价格更正、优惠码变动、页面错漏或合作洽谈事项。"
+  canonicalPath="/contact/"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>联系我们</span>
+      </nav>
+      <h1>联系我们</h1>
+      <p class="tz-lead">若您在查阅台账时发现价格调整、档位上下架、优惠码失效或文案表述有误，欢迎通过下列唯一对外渠道投递线索。</p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container tz-prose-wrap">
+      <div class="tz-panel">
+        <h2>指定沟通账号</h2>
+        <p>即时通讯入口：<strong>{SITE.telegramHandle}</strong></p>
+        <p class="tz-mt-sm">
+          <a class="tz-btn tz-btn-primary" href={SITE.telegramUrl} target="_blank" rel="noopener noreferrer">
+            前往联络：{SITE.telegramHandle}
+          </a>
+        </p>
+      </div>
+
+      <div class="tz-prose tz-mt-md">
+        <h2>适合提交的事项</h2>
+        <ul>
+          <li><strong>套餐与价格变动：</strong>附上对应服务商档位名称、变更后的计费周期与流量额度，以及可公开核对的页面截图或公告说明。</li>
+          <li><strong>链接与参数修正：</strong>发现站内跳转异常、按钮无响应、窄屏排版错位或优惠码无法使用时的复现路径说明。</li>
+          <li><strong>内容勘误建议：</strong>针对某条问答、协议术语解释或换算公式存在歧义的地方提出修改意见。</li>
+          <li><strong>常规合作洽谈：</strong>涉及公开资料对接、品牌信息补充或内容共创的初步沟通意向。</li>
+        </ul>
+
+        <h2>沟通边界提示</h2>
+        <p>上述账号仅用于本站内容维护与商务沟通，不代表任何已收录服务商的官方值守团队。请勿在消息中发送您的支付卡号、登录口令、完整订阅地址或个人身份证明材料。如需办理具体订单退款、账户找回或节点排障，请直接登录对应服务商控制台联系对方售后。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

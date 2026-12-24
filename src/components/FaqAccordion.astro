@@ -1,0 +1,460 @@
+---
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  category?: string;
+  brandSlug?: string | null;
+}
+
+export interface Props {
+  items: FaqItem[];
+  searchable?: boolean;
+  idPrefix?: string;
+  brandNameMap?: Record<string, string>;
+}
+
+const {
+  items = [],
+  searchable = false,
+  idPrefix = 'faq',
+  brandNameMap = {},
+} = Astro.props;
+
+const categories = Array.from(
+  new Set(items.map((item) => item.category).filter((v): v is string => Boolean(v)))
+);
+
+const brandSlugs = Array.from(
+  new Set(items.map((item) => item.brandSlug).filter((v): v is string => Boolean(v)))
+);
+
+const rootId = `${idPrefix}-accordion`;
+---
+
+<section class="tz-faq" id={rootId} data-tz-faq={searchable ? 'searchable' : 'static'}>
+  {searchable && (
+    <div class="tz-faq-controls" role="search" aria-label="问答筛选">
+      <div class="tz-faq-search-row">
+        <label class="tz-faq-sr-only" for={`${idPrefix}-query`}>搜索问答关键词</label>
+        <input
+          id={`${idPrefix}-query`}
+          class="tz-faq-input"
+          type="search"
+          placeholder="输入关键词筛选，如：月付、IEPL、Clash、不限时..."
+          autocomplete="off"
+          data-tz-faq-input
+        />
+        <span class="tz-faq-count" data-tz-faq-count aria-live="polite">
+          共 {items.length} 条
+        </span>
+      </div>
+
+      {categories.length > 0 && (
+        <div class="tz-faq-chips" role="group" aria-label="按主题筛选">
+          <button
+            type="button"
+            class="tz-faq-chip is-active"
+            data-tz-faq-cat="all"
+            aria-pressed="true"
+          >
+            全部主题
+          </button>
+          {categories.map((cat) => (
+            <button
+              type="button"
+              class="tz-faq-chip"
+              data-tz-faq-cat={cat}
+              aria-pressed="false"
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {brandSlugs.length > 0 && (
+        <div class="tz-faq-brand-row">
+          <label class="tz-faq-brand-label" for={`${idPrefix}-brand`}>服务商</label>
+          <select id={`${idPrefix}-brand`} class="tz-faq-select" data-tz-faq-brand>
+            <option value="all">全部服务商</option>
+            {brandSlugs.map((slug) => (
+              <option value={slug}>{brandNameMap[slug] || slug}</option>
+            ))}
+          </select>
+        </div>
+      )}
+    </div>
+  )}
+
+  <div class="tz-faq-list" data-tz-faq-list>
+    {items.map((item, idx) => {
+      const displayNo = String(idx + 1).padStart(2, '0');
+      const brandLabel = item.brandSlug ? brandNameMap[item.brandSlug] || item.brandSlug : '';
+      return (
+        <details
+          class="tz-faq-item"
+          id={`${idPrefix}-${item.id}`}
+          data-faq-q={item.question}
+          data-category={item.category || ''}
+          data-brand={item.brandSlug || ''}
+          data-search={`${item.question} ${item.answer} ${item.category || ''} ${brandLabel}`.toLowerCase()}
+        >
+          <summary class="tz-faq-summary">
+            <span class="tz-faq-index" aria-hidden="true">{displayNo}</span>
+            <span class="tz-faq-question">{item.question}</span>
+            <span class="tz-faq-toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="tz-faq-body">
+            {(item.category || brandLabel) && (
+              <div class="tz-faq-meta">
+                {item.category && <span class="tz-faq-tag">{item.category}</span>}
+                {brandLabel && <span class="tz-faq-tag tz-faq-tag-brand">{brandLabel}</span>}
+              </div>
+            )}
+            <p class="tz-faq-answer">{item.answer}</p>
+          </div>
+        </details>
+      );
+    })}
+  </div>
+
+  {searchable && (
+    <p class="tz-faq-empty" data-tz-faq-empty hidden>
+      当前筛选条件下没有匹配问答，可清空关键词或切换至「全部主题」查看。
+    </p>
+  )}
+</section>
+
+{searchable && (
+  <script is:inline define:vars={{ rootId }}>
+    (() => {
+      const root = document.getElementById(rootId);
+      if (!root || root.dataset.tzFaqBound === '1') return;
+      root.dataset.tzFaqBound = '1';
+
+      const input = root.querySelector('[data-tz-faq-input]');
+      const brandSelect = root.querySelector('[data-tz-faq-brand]');
+      const catButtons = Array.from(root.querySelectorAll('[data-tz-faq-cat]'));
+      const items = Array.from(root.querySelectorAll('.tz-faq-item'));
+      const countEl = root.querySelector('[data-tz-faq-count]');
+      const emptyEl = root.querySelector('[data-tz-faq-empty]');
+
+      let activeCategory = 'all';
+
+      const applyFilters = () => {
+        const query = (input && input.value ? input.value : '').trim().toLowerCase();
+        const selectedBrand = brandSelect && brandSelect.value ? brandSelect.value : 'all';
+        let visible = 0;
+
+        for (const el of items) {
+          const itemCat = el.getAttribute('data-category') || '';
+          const itemBrand = el.getAttribute('data-brand') || '';
+          const haystack = el.getAttribute('data-search') || '';
+
+          const matchCat = activeCategory === 'all' || itemCat === activeCategory;
+          const matchBrand = selectedBrand === 'all' || itemBrand === selectedBrand;
+          const matchQuery = !query || haystack.includes(query);
+          const show = matchCat && matchBrand && matchQuery;
+
+          el.hidden = !show;
+          if (show) visible += 1;
+        }
+
+        if (countEl) {
+          countEl.textContent =
+            visible === items.length ? `共 ${items.length} 条` : `显示 ${visible} / ${items.length} 条`;
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visible !== 0;
+        }
+      };
+
+      if (input) input.addEventListener('input', applyFilters);
+      if (brandSelect) brandSelect.addEventListener('change', applyFilters);
+      for (const btn of catButtons) {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-tz-faq-cat') || 'all';
+          for (const other of catButtons) {
+            const active = other === btn;
+            other.classList.toggle('is-active', active);
+            other.setAttribute('aria-pressed', active ? 'true' : 'false');
+          }
+          applyFilters();
+        });
+      }
+    })();
+  </script>
+)}
+
+<style>
+  .tz-faq {
+    min-width: 0;
+    width: 100%;
+    color: var(--tz-ink, #1b1726);
+  }
+
+  .tz-faq-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .tz-faq-controls {
+    background: var(--tz-surface, #fcfcfe);
+    border: 1px solid var(--tz-line, #d5d1e0);
+    border-radius: 2px;
+    padding: 0.9rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .tz-faq-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .tz-faq-input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--tz-ink, #1b1726);
+    background: var(--tz-canvas, #f3f2f7);
+    border: 1px solid var(--tz-line, #d5d1e0);
+    border-radius: 2px;
+    box-sizing: border-box;
+  }
+
+  .tz-faq-input:focus {
+    outline: 2px solid var(--tz-primary, #34329e);
+    outline-offset: -1px;
+    border-color: var(--tz-primary, #34329e);
+    background: var(--tz-surface, #fcfcfe);
+  }
+
+  .tz-faq-count {
+    font-size: 0.82rem;
+    color: var(--tz-muted, #5a5468);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tz-faq-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .tz-faq-chip {
+    appearance: none;
+    background: var(--tz-canvas, #f3f2f7);
+    color: var(--tz-ink, #1b1726);
+    border: 1px solid var(--tz-line, #d5d1e0);
+    border-radius: 2px;
+    padding: 0.28rem 0.6rem;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+  }
+
+  .tz-faq-chip:hover {
+    border-color: var(--tz-primary, #34329e);
+    color: var(--tz-primary, #34329e);
+  }
+
+  .tz-faq-chip.is-active {
+    background: var(--tz-primary, #34329e);
+    border-color: var(--tz-primary, #34329e);
+    color: #fcfcfe;
+  }
+
+  .tz-faq-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tz-faq-brand-label {
+    font-size: 0.82rem;
+    color: var(--tz-muted, #5a5468);
+  }
+
+  .tz-faq-select {
+    max-width: 100%;
+    min-width: 9rem;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.84rem;
+    color: var(--tz-ink, #1b1726);
+    background: var(--tz-surface, #fcfcfe);
+    border: 1px solid var(--tz-line, #d5d1e0);
+    border-radius: 2px;
+  }
+
+  .tz-faq-list {
+    border-top: 1px solid var(--tz-line, #d5d1e0);
+    background: var(--tz-surface, #fcfcfe);
+    min-width: 0;
+  }
+
+  .tz-faq-item {
+    border-bottom: 1px solid var(--tz-line, #d5d1e0);
+    border-left: 1px solid var(--tz-line, #d5d1e0);
+    border-right: 1px solid var(--tz-line, #d5d1e0);
+    min-width: 0;
+  }
+
+  .tz-faq-item[open] {
+    border-left-color: var(--tz-primary, #34329e);
+  }
+
+  .tz-faq-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.65rem;
+    padding: 0.85rem 0.9rem;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    min-width: 0;
+  }
+
+  .tz-faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tz-faq-summary:hover {
+    background: var(--tz-canvas, #f3f2f7);
+  }
+
+  .tz-faq-index {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--tz-accent, #8b2660);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.14rem;
+    line-height: 1.4;
+  }
+
+  .tz-faq-question {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--tz-ink, #1b1726);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tz-faq-toggle {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    margin-top: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .tz-faq-toggle::before,
+  .tz-faq-toggle::after {
+    content: '';
+    position: absolute;
+    background: var(--tz-muted, #5a5468);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .tz-faq-toggle::before {
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 1.5px;
+  }
+
+  .tz-faq-toggle::after {
+    top: 0;
+    bottom: 0;
+    left: 6px;
+    width: 1.5px;
+  }
+
+  .tz-faq-item[open] .tz-faq-toggle::after {
+    transform: rotate(90deg);
+    opacity: 0;
+  }
+
+  .tz-faq-body {
+    padding: 0 0.9rem 0.95rem 2.25rem;
+    min-width: 0;
+  }
+
+  .tz-faq-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .tz-faq-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    padding: 0.12rem 0.42rem;
+    border: 1px solid var(--tz-line, #d5d1e0);
+    border-radius: 2px;
+    color: var(--tz-muted, #5a5468);
+    background: var(--tz-canvas, #f3f2f7);
+  }
+
+  .tz-faq-tag-brand {
+    color: var(--tz-primary, #34329e);
+    border-color: var(--tz-primary, #34329e);
+    background: var(--tz-surface, #fcfcfe);
+  }
+
+  .tz-faq-answer {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--tz-ink, #1b1726);
+    overflow-wrap: anywhere;
+  }
+
+  .tz-faq-empty {
+    margin: 0.75rem 0 0;
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+    color: var(--tz-muted, #5a5468);
+    background: var(--tz-surface, #fcfcfe);
+    border: 1px solid var(--tz-line, #d5d1e0);
+    border-radius: 2px;
+  }
+
+  @media (max-width: 520px) {
+    .tz-faq-summary {
+      padding: 0.75rem 0.7rem;
+      gap: 0.5rem;
+    }
+
+    .tz-faq-body {
+      padding: 0 0.7rem 0.8rem 0.7rem;
+    }
+
+    .tz-faq-controls {
+      padding: 0.7rem;
+    }
+  }
+</style>

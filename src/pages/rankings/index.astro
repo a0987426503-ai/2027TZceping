@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RankingsLedger from '../../components/RankingsLedger.astro';
+import { brands, plans } from '../../data';
+import { SITE } from '../../data/navigation';
+import { buildBreadcrumbSchema, buildItemListSchema } from '../../lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', href: '/' },
+    { name: '评测榜单', href: '/rankings/' },
+  ]),
+  buildItemListSchema(
+    '2027机场与代理服务综合榜单（20家）',
+    brands.map((b) => ({ name: b.name, url: `${SITE.url}/providers/${b.slug}/`, position: b.rank }))
+  ),
+];
+---
+<BaseLayout
+  title="评测榜单 — 20家服务商统一台账席位与参数对照 | 2027梯子测评"
+  description="完整展示20家现役服务商的统一排位台账：每席均保持同等字段密度，公开排序边界说明，支持直达各品牌档案与资费核对。"
+  canonicalPath="/rankings/"
+  schemas={schemas}
+>
+  <section class="tz-section tz-page-head">
+    <div class="tz-container">
+      <nav class="tz-breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>评测榜单</span>
+      </nav>
+      <h1>2027 现役服务商评测榜单</h1>
+      <p class="tz-lead">
+        全站统一汇集 {brands.length} 家现役服务商与 {plans.length} 档参考方案。所有二十席均采用同等高度、相同字段与一致操作层级，不含夸张广告横幅。
+      </p>
+    </div>
+  </section>
+
+  <section class="tz-section">
+    <div class="tz-container">
+      <RankingsLedger brands={brands} compact={false} />
+
+      <div class="tz-kv-grid tz-two-col tz-mt-md">
+        <article class="tz-panel">
+          <h2>如何理解这份榜单的席位顺序</h2>
+          <div class="tz-prose">
+            <p>这份排序属于本站根据合作规划与持久化规则锁定的编辑台账，并非某套实时测速脚本跑出来的带宽名次。不同地区、不同宽带运营商及不同时段对同一条线路的体感差异巨大，因此阅读榜单时更应关注右侧给出的具体信息：该品牌是否提供适合你的计费周期、基础协议是否兼容你现有的客户端，以及入门预算是否符合个人心理预期。</p>
+            <p>部分跳转地址附有合作推广参数，相关收益及独立边界说明集中刊载于 <a class="tz-link-inline" href="/disclosure/">推广披露</a>；如需逐项核对计算规则，请查阅 <a class="tz-link-inline" href="/methodology/">评测口径</a>。</p>
+          </div>
+        </article>
+        <article class="tz-panel">
+          <h2>从榜单走向最终决策的建议步骤</h2>
+          <div class="tz-prose">
+            <ol>
+              <li>先结合自身设备数量与常用场景（轻度查阅、办公协作、高清影音或备用应急），预估合理的月均消耗区间。</li>
+              <li>在榜单中挑选两至三家符合周期与协议偏好的候选，点击“查看档案”细读各家套餐明细及留意边界。</li>
+              <li>前往 <a class="tz-link-inline" href="/pricing/">资费索引</a> 或 <a class="tz-link-inline" href="/tools/cost-calculator/">成本精算器</a> 复核单 GB 成本与年付整单总额，优先从小额月付开始体验。</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
